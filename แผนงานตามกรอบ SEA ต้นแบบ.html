@@ -1,0 +1,2923 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ความเชื่อมโยง SEA กับแผนแม่บทการบริหารจัดการทรัพยากรน้ำ</title>
+<style>
+  :root {
+    --sea-green: #2d6e3e;
+    --sea-green-light: #4a9e60;
+    --sea-green-bg: #e8f5ec;
+    --plan-brown: #7b4f1e;
+    --plan-brown-light: #c4813c;
+    --plan-brown-bg: #fdf0e0;
+    --tools-blue: #1a5276;
+    --tools-blue-bg: #d6eaf8;
+    --output-orange: #d35400;
+    --output-orange-bg: #fdebd0;
+    --process-yellow: #f39c12;
+    --process-yellow-bg: #fef9e7;
+    --meeting-pink: #c0392b;
+    --meeting-pink-bg: #fadbd8;
+    --indicator-teal: #0e6655;
+    --indicator-teal-bg: #d1f2eb;
+    --bg: #f4f6f9;
+    --text: #1a1a2e;
+    --border: #d0d7de;
+    --shadow: 0 2px 12px rgba(0,0,0,0.12);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Sarabun', 'Noto Sans Thai', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+  }
+
+  /* ─── HEADER ─── */
+  .header {
+    background: linear-gradient(135deg, #1a3a2a 0%, #2d6e3e 50%, #7b4f1e 100%);
+    color: #fff;
+    padding: 20px 32px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    box-shadow: 0 3px 16px rgba(0,0,0,0.3);
+  }
+  .header-icon { font-size: 2rem; }
+  .header h1 { font-size: 1.1rem; font-weight: 700; line-height: 1.4; }
+  .header p  { font-size: 0.82rem; opacity: 0.8; margin-top: 2px; }
+
+  /* ─── LEGEND ─── */
+  .legend {
+    display: flex; flex-wrap: wrap; gap: 8px;
+    padding: 12px 32px;
+    background: #fff;
+    border-bottom: 1px solid var(--border);
+  }
+  .legend-item {
+    display: flex; align-items: center; gap: 5px;
+    font-size: 0.75rem; cursor: default;
+  }
+  .legend-dot {
+    width: 12px; height: 12px; border-radius: 3px;
+    flex-shrink: 0;
+  }
+
+  /* ─── MAIN LAYOUT ─── */
+  .diagram {
+    display: grid;
+    grid-template-columns: 170px 1fr 1fr;
+    gap: 0;
+    padding: 24px 20px 40px;
+    max-width: 1300px;
+    margin: 0 auto;
+  }
+
+  /* ─── COLUMN HEADERS ─── */
+  .col-header {
+    border-radius: 10px 10px 0 0;
+    padding: 12px 14px;
+    font-weight: 700;
+    font-size: 0.88rem;
+    text-align: center;
+    color: #fff;
+    margin-bottom: 0;
+  }
+  .col-sea    { background: var(--sea-green); }
+  .col-plan   { background: var(--plan-brown); }
+  .col-tools  { background: var(--tools-blue); }
+
+  .col-body {
+    padding: 14px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .col-body.sea-col  { background: #f0faf4; border: 1.5px solid #b2d8be; border-top: none; border-radius: 0 0 10px 10px; }
+  .col-body.plan-col { background: #fdf7f0; border: 1.5px solid #e5c89a; border-top: none; border-radius: 0 0 10px 10px; }
+  .col-body.tools-col{ background: #eef5fb; border: 1.5px solid #a9cce3; border-top: none; border-radius: 0 0 10px 10px; }
+
+  /* ─── NODES ─── */
+  .node {
+    border-radius: 8px;
+    padding: 9px 12px;
+    font-size: 0.78rem;
+    line-height: 1.5;
+    cursor: pointer;
+    transition: transform 0.15s, box-shadow 0.15s, filter 0.15s;
+    border: 1.5px solid transparent;
+    position: relative;
+  }
+  .node:hover {
+    transform: translateY(-2px) scale(1.02);
+    box-shadow: 0 6px 18px rgba(0,0,0,0.18);
+    filter: brightness(1.03);
+  }
+  .node:active { transform: scale(0.98); }
+
+  .node-sea      { background: var(--sea-green-bg);   border-color: #90c7a0; color: #1a4228; }
+  .node-plan     { background: var(--plan-brown-bg);  border-color: #d4a06a; color: #4a2e0a; }
+  .node-tools    { background: var(--tools-blue-bg);  border-color: #7db5d6; color: #0d3a55; }
+  .node-output   { background: var(--output-orange-bg); border-color: #e8a06a; color: #7d2d00; font-weight: 600; }
+  .node-meeting  { background: var(--meeting-pink-bg); border-color: #e8908a; color: #7d1a15; font-size: 0.75rem; }
+  .node-indicator{ background: var(--indicator-teal-bg); border-color: #6ec9b4; color: #0a3e30; }
+  .node-process  { background: var(--process-yellow-bg); border-color: #f7c86e; color: #6d4200; }
+
+  .node-title { font-weight: 600; font-size: 0.82rem; }
+  .node-sub   { font-size: 0.73rem; color: #555; margin-top: 3px; }
+
+  /* badge */
+  .badge {
+    display: inline-block;
+    background: rgba(0,0,0,0.1);
+    border-radius: 20px;
+    padding: 1px 7px;
+    font-size: 0.68rem;
+    font-weight: 600;
+    margin-bottom: 4px;
+  }
+
+  /* ─── ARROW CONNECTOR ─── */
+  .arrow {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.1rem;
+    color: #888;
+    padding: 1px 0;
+    flex-shrink: 0;
+  }
+
+  /* ─── PHASE LABEL (left side) ─── */
+  .phase-col {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 14px 8px 14px 0;
+  }
+  .phase-label {
+    writing-mode: vertical-rl;
+    text-orientation: mixed;
+    transform: rotate(180deg);
+    background: var(--tools-blue);
+    color: #fff;
+    border-radius: 8px;
+    padding: 10px 6px;
+    font-size: 0.72rem;
+    font-weight: 600;
+    text-align: center;
+    flex: 1;
+    min-height: 60px;
+  }
+
+  /* ─── SECTIONS ─── */
+  .section {
+    display: grid;
+    grid-template-columns: 170px 1fr 1fr;
+    gap: 0 12px;
+    max-width: 1300px;
+    margin: 0 auto 0;
+    padding: 0 20px;
+    align-items: start;
+  }
+  .section-divider {
+    grid-column: 1/-1;
+    border: none;
+    border-top: 2px dashed #c8d6e5;
+    margin: 10px 0;
+  }
+
+  /* ─── POPUP OVERLAY ─── */
+  .overlay {
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.55);
+    backdrop-filter: blur(3px);
+    z-index: 1000;
+    display: flex; align-items: center; justify-content: center;
+    padding: 20px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s;
+  }
+  .overlay.active { opacity: 1; pointer-events: all; }
+
+  .popup {
+    background: #fff;
+    border-radius: 16px;
+    width: 100%; max-width: 620px;
+    max-height: 85vh;
+    overflow-y: auto;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.35);
+    transform: translateY(20px) scale(0.97);
+    transition: transform 0.2s;
+  }
+  .overlay.active .popup { transform: translateY(0) scale(1); }
+
+  .popup-header {
+    padding: 18px 20px 14px;
+    border-radius: 16px 16px 0 0;
+    display: flex; align-items: flex-start; gap: 12px;
+  }
+  .popup-icon { font-size: 1.6rem; flex-shrink: 0; margin-top: 2px; }
+  .popup-title { font-size: 1.05rem; font-weight: 700; line-height: 1.4; }
+  .popup-subtitle { font-size: 0.8rem; opacity: 0.75; margin-top: 3px; }
+  .popup-close {
+    margin-left: auto; background: rgba(255,255,255,0.25);
+    border: none; color: #fff; font-size: 1.2rem; cursor: pointer;
+    width: 30px; height: 30px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    transition: background 0.15s;
+  }
+  .popup-close:hover { background: rgba(255,255,255,0.4); }
+
+  .popup-body { padding: 16px 20px 20px; }
+
+  .field-group { margin-bottom: 16px; }
+  .field-label {
+    font-size: 0.75rem; font-weight: 600; color: #666;
+    text-transform: uppercase; letter-spacing: 0.5px;
+    margin-bottom: 6px;
+  }
+  .field-value {
+    font-size: 0.88rem; line-height: 1.6; color: #1a1a2e;
+    background: #f8fafc; border-radius: 8px; padding: 10px 13px;
+    border: 1px solid #e2e8f0;
+  }
+
+  .status-bar {
+    display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px;
+  }
+  .status-chip {
+    padding: 4px 12px; border-radius: 20px;
+    font-size: 0.75rem; font-weight: 600;
+    display: flex; align-items: center; gap: 4px;
+  }
+  .chip-pending  { background: #fef3c7; color: #92400e; }
+  .chip-active   { background: #d1fae5; color: #065f46; }
+  .chip-done     { background: #dbeafe; color: #1e40af; }
+
+  .progress-wrap { margin-bottom: 16px; }
+  .progress-label {
+    display: flex; justify-content: space-between;
+    font-size: 0.78rem; color: #555; margin-bottom: 5px;
+  }
+  .progress-track {
+    background: #e5e7eb; border-radius: 99px; height: 8px; overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%; border-radius: 99px;
+    transition: width 0.6s ease;
+  }
+
+  .checklist { list-style: none; }
+  .checklist li {
+    display: flex; gap: 9px; align-items: flex-start;
+    font-size: 0.83rem; padding: 6px 0;
+    border-bottom: 1px solid #f0f0f0;
+    line-height: 1.5;
+  }
+  .checklist li:last-child { border-bottom: none; }
+  .compact-list { margin: 0; padding: 0; }
+  .compact-list li { border-bottom: 1px solid #eef2f7; }
+  .check-icon { flex-shrink: 0; margin-top: 2px; }
+
+  .note-box {
+    background: #fffbeb; border: 1px solid #fcd34d;
+    border-radius: 8px; padding: 10px 13px;
+    font-size: 0.8rem; color: #78350f; line-height: 1.6;
+  }
+
+  .popup-footer {
+    padding: 12px 20px 16px;
+    display: flex; gap: 10px; justify-content: flex-end;
+    border-top: 1px solid #f0f0f0;
+  }
+  .btn {
+    padding: 8px 20px; border-radius: 8px;
+    font-size: 0.83rem; font-weight: 600;
+    cursor: pointer; border: none;
+    font-family: inherit;
+    transition: filter 0.15s, transform 0.1s;
+  }
+  .btn:hover { filter: brightness(1.08); }
+  .btn:active { transform: scale(0.97); }
+  .btn-primary   { background: #2d6e3e; color: #fff; }
+  .btn-secondary { background: #f0f0f0; color: #333; }
+
+  /* ─── RESPONSIVE ─── */
+  @media (max-width: 800px) {
+    .diagram, .section {
+      grid-template-columns: 1fr;
+    }
+    .phase-col { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="header-icon">🌊</div>
+  <div>
+    <h1>ความเชื่อมโยงระหว่างกระบวนการจัดทำ SEA กับการจัดทำแผนแม่บทการบริหารจัดการทรัพยากรน้ำในเขตลุ่มน้ำท่าจีน</h1>
+    <p>คลิกที่กล่องข้อความเพื่อดูรายละเอียดและบันทึกความก้าวหน้า</p>
+  </div>
+</div>
+
+<!-- LEGEND -->
+<div class="legend">
+  <div class="legend-item"><div class="legend-dot" style="background:#4a9e60"></div> กระบวนการ SEA</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#c4813c"></div> กระบวนการแผนแม่บท</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#3a7abf"></div> เครื่องมือ/กลไก</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#e8a06a"></div> ผลผลิต (Output)</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#e8908a"></div> การประชุม</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#6ec9b4"></div> ตัวชี้วัด</div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════ -->
+<!-- SECTION 1 : Phase 1 — ทบทวน -->
+<!-- ═══════════════════════════════════════════════════════ -->
+<div style="max-width:1300px;margin:0 auto;padding:18px 20px 0;display:grid;grid-template-columns:170px 1fr 1fr;gap:0 12px;align-items:start;">
+
+  <!-- Column Headers -->
+  <div></div>
+  <div class="col-header col-sea" style="margin:0 0 0 0;border-radius:10px 10px 0 0;">
+    📋 วัตถุประสงค์ที่ 1<br>การจัดทำ SEA ลุ่มน้ำท่าจีน
+  </div>
+  <div class="col-header col-plan" style="margin:0;border-radius:10px 10px 0 0;">
+    📄 วัตถุประสงค์ที่ 2 การจัดทำรายงานแผนแม่บท<br>การบริหารจัดการทรัพยากรน้ำในเขตลุ่มน้ำท่าจีน
+  </div>
+</div>
+
+<!-- ── ROW 1: ทบทวนแผน ── -->
+<div style="max-width:1300px;margin:0 auto;padding:0 20px;display:grid;grid-template-columns:170px 1fr 1fr;gap:0 12px;align-items:start;">
+
+  <div style="padding:8px 8px 0 0;display:flex;flex-direction:column;gap:8px;">
+    <div style="background:#e8f0fb;border:1.5px solid #a9c4e8;border-radius:8px;padding:8px 10px;font-size:0.75rem;font-weight:600;color:#1a3a5e;">
+      📚 เครื่องมือ/กลไก/<br>กระบวนการในการศึกษา
+    </div>
+  </div>
+
+  <div style="background:#f0faf4;border:1.5px solid #b2d8be;border-top:none;padding:12px;display:flex;flex-direction:column;gap:8px;">
+    <div class="node node-sea" onclick="openPopup('s1')">
+      <div class="badge">ขั้นตอน 1</div>
+      <div class="node-title">ทบทวนแผน / แผนงาน ข้อมูลพื้นฐานของพื้นที่ลุ่มน้ำ</div>
+    </div>
+    <div class="arrow">▼</div>
+    <div class="node node-sea" onclick="openPopup('s2')">
+      <div class="node-title">ทบทวนนโยบาย แผนระดับต่าง ๆ</div>
+    </div>
+    <div class="arrow">▼</div>
+    <div class="node node-sea" onclick="openPopup('s3')">
+      <div class="node-title">วิเคราะห์ข้อมูลเศรษฐกิจ สังคม สิ่งแวดล้อม ศักยภาพด้านน้ำ ผลแบบจำลอง</div>
+    </div>
+  </div>
+
+  <div style="background:#fdf7f0;border:1.5px solid #e5c89a;border-top:none;padding:12px;display:flex;flex-direction:column;gap:8px;">
+    <div class="node node-plan" onclick="openPopup('p1')">
+      <div class="badge">ขั้นตอน 1</div>
+      <div class="node-title">ทบทวนแผนแม่บทการบริหารจัดการน้ำ 20 ปี / แผนหลักการบริหารจัดการ / แผนปฏิบัติลุ่มน้ำ</div>
+    </div>
+    <div class="arrow">▼</div>
+    <div class="node node-plan" onclick="openPopup('p2')">
+      <div class="node-title">ทบทวนระเบียบ / กฎหมาย เช่น พ.ร.บ. ทรัพยากรน้ำแห่งชาติ, ระเบียบสำนักนายกรัฐมนตรี</div>
+    </div>
+  </div>
+</div>
+
+<!-- ── ROW 2: วิเคราะห์ปัญหา ── -->
+<div style="max-width:1300px;margin:0 auto;padding:0 20px;display:grid;grid-template-columns:170px 1fr 1fr;gap:0 12px;align-items:start;margin-top:10px;">
+
+  <div style="padding:8px 8px 0 0;display:flex;flex-direction:column;gap:8px;">
+    <div class="node node-tools" onclick="openPopup('t1')" style="font-size:0.73rem;">
+      Cause Chain Analysis / Root Cause Analysis Checklist
+    </div>
+    <div class="node node-tools" onclick="openPopup('t2')" style="font-size:0.73rem;margin-top:4px;">
+      Network Analysis / System Thinking
+    </div>
+  </div>
+
+  <div style="background:#f0faf4;border:1.5px solid #b2d8be;border-top:none;padding:12px;display:flex;flex-direction:column;gap:8px;">
+    <div class="node node-sea" onclick="openPopup('s4')">
+      <div class="node-title">วิเคราะห์ประเด็นปัญหา ความคาดหวัง ข้อห่วงกังวล ของผู้มีส่วนได้ส่วนเสีย</div>
+    </div>
+    <div class="arrow">▼</div>
+    <div class="node node-sea" onclick="openPopup('s5')">
+      <div class="node-title">วิเคราะห์ห่วงโซ่ สาเหตุ ช่องว่าง แรงขับเคลื่อนของการพัฒนาพื้นที่ลุ่มน้ำ</div>
+    </div>
+    <div class="arrow">▼</div>
+    <div class="node node-sea" onclick="openPopup('s6')">
+      <div class="node-title">วิเคราะห์ประเด็นสำคัญในการตัดสินใจ / ประเด็นยุทธศาสตร์ / วัตถุประสงค์เพื่อการพัฒนาที่ยั่งยืน / ตัวชี้วัด</div>
+    </div>
+  </div>
+
+  <div style="background:#fdf7f0;border:1.5px solid #e5c89a;border-top:none;padding:12px;display:flex;flex-direction:column;gap:8px;">
+    <div class="node node-plan" onclick="openPopup('p3')">
+      <div class="badge">การประชุมเริ่มต้นการศึกษา 1 ครั้ง</div>
+      <div class="node-title">วิเคราะห์วัตถุประสงค์ เป้าหมาย ทิศทาง การพัฒนาของพื้นที่ลุ่มน้ำ</div>
+    </div>
+    <div class="arrow">▼</div>
+    <div class="node node-plan" onclick="openPopup('p4')">
+      <div class="node-title">กำหนดวิสัยทัศน์ของแผนแม่บทฯ</div>
+    </div>
+    <div class="arrow">▼</div>
+    <div class="node node-plan" onclick="openPopup('p5')">
+      <div class="node-title">กำหนดประเด็นสำคัญ การตัดสินใจ ประเด็นยุทธศาสตร์ของแผนแม่บท</div>
+    </div>
+  </div>
+</div>
+
+<!-- ── ROW 3: ตัวชี้วัด + ผู้มีส่วนได้ส่วนเสีย ── -->
+<div style="max-width:1300px;margin:0 auto;padding:0 20px;display:grid;grid-template-columns:170px 1fr 1fr;gap:0 12px;align-items:start;margin-top:10px;">
+
+  <div style="padding:8px 8px 0 0;display:flex;flex-direction:column;gap:8px;">
+    <div class="node node-tools" onclick="openPopup('t3')" style="font-size:0.73rem;">
+      Trend Analysis GIS
+    </div>
+    <div class="node node-tools" onclick="openPopup('t4')" style="font-size:0.73rem;margin-top:4px;">
+      Questionnaires / Survey
+    </div>
+  </div>
+
+  <div style="background:#f0faf4;border:1.5px solid #b2d8be;border-top:none;padding:12px;display:flex;flex-direction:column;gap:8px;">
+
+    <!-- ตัวชี้วัด block -->
+    <div style="border:2px solid #68b88a;border-radius:10px;padding:10px;background:#e2f5e9;">
+      <div style="font-weight:700;font-size:0.8rem;color:#1a4228;margin-bottom:8px;text-align:center;">📊 ตัวชี้วัด</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;">
+        <div class="node node-indicator" style="text-align:center;cursor:pointer;" onclick="openPopup('ind1')">เศรษฐกิจ</div>
+        <div class="node node-indicator" style="text-align:center;cursor:pointer;" onclick="openPopup('ind2')">สังคม</div>
+        <div class="node node-indicator" style="text-align:center;cursor:pointer;" onclick="openPopup('ind3')">สิ่งแวดล้อม</div>
+      </div>
+    </div>
+
+    <div class="arrow">▼</div>
+    <div class="node node-sea" onclick="openPopup('s7')">
+      <div class="node-title">วิเคราะห์ระบบคาดการณ์เตือนภัย แนวทางเพิ่มความสามารถรองรับ</div>
+    </div>
+    <div class="arrow">▼</div>
+    <div class="node node-sea" onclick="openPopup('s8')">
+      <div class="node-title">วิเคราะห์ผู้มีส่วนได้ส่วนเสีย / จัดทำแผนการสื่อสารและการมีส่วนร่วม</div>
+    </div>
+    <div class="arrow">▼</div>
+    <div class="node node-sea" onclick="openPopup('s9')">
+      <div class="node-title">รวบรวม จัดทำฐานข้อมูล การเปลี่ยนแปลง แนวโน้ม ของประเด็นยุทธศาสตร์จากอดีต–ปัจจุบัน</div>
+    </div>
+    <div class="arrow">▼</div>
+    <div class="node node-sea" onclick="openPopup('s10')">
+      <div class="node-title">กำหนดวัตถุประสงค์ เป้าหมายทิศทางการพัฒนา ทางเลือกอันดับต้นลุ่มน้ำ</div>
+    </div>
+  </div>
+
+  <div style="background:#fdf7f0;border:1.5px solid #e5c89a;border-top:none;padding:12px;display:flex;flex-direction:column;gap:8px;">
+
+    <!-- ประชุมกลุ่มย่อย 1 -->
+    <div class="node node-meeting" onclick="openPopup('m1')">
+      <div class="badge">การประชุมกลุ่มย่อย ครั้งที่ 1</div>
+      <div style="font-weight:700;margin-bottom:6px;">กำหนดผู้มีส่วนได้-ส่วนเสียประโยชน์</div>
+      <ul style="padding-left:14px;font-size:0.72rem;line-height:1.6;">
+        <li>ผู้ใช้น้ำที่จะได้รับการจัดสรร</li>
+        <li>องค์กรรับผิดชอบลุ่มน้ำ</li>
+        <li>ประชาชนผู้มีส่วนร่วม</li>
+        <li>หน่วยงานราชการส่วนกลาง / ท้องถิ่น</li>
+        <li>ผู้มีส่วนได้เสียอื่น ๆ</li>
+      </ul>
+    </div>
+    <div class="arrow">▼</div>
+    <div class="node node-plan" onclick="openPopup('p6')">
+      <div class="node-title">กำหนดเป้าประสงค์ ตัวชี้วัดของแผนแม่บท</div>
+    </div>
+    <div class="arrow">▼</div>
+    <div class="node node-plan" onclick="openPopup('p7')">
+      <div class="node-title">กำหนดทิศทางการพัฒนาพื้นที่ลุ่มน้ำตามหลักการ IWRM</div>
+      <ul style="padding-left:14px;font-size:0.72rem;line-height:1.7;margin-top:4px;">
+        <li>การพัฒนาพื้นที่ลุ่มน้ำ</li>
+        <li>การพัฒนาทรัพยากรน้ำ ดิน ป่าไม้</li>
+        <li>การจัดการระบบนิเวศ</li>
+        <li>การแก้ไขปัญหาทุกทิศ คังแล้ง</li>
+        <li>การหาสมดุล อุปสงค์ อุปทาน</li>
+        <li>การพัฒนาโครงสร้าง และการบริหารจัดการน้ำ</li>
+      </ul>
+    </div>
+
+    <!-- ประชุมกลุ่มย่อย 2 -->
+    <div class="node node-meeting" onclick="openPopup('m2')" style="margin-top:4px;">
+      <div class="badge">การประชุมกลุ่มย่อย ครั้งที่ 2</div>
+    </div>
+  </div>
+</div>
+
+<!-- ── ROW 4: Scenario / ทางเลือก ── -->
+<div style="max-width:1300px;margin:0 auto;padding:0 20px;display:grid;grid-template-columns:170px 1fr 1fr;gap:0 12px;align-items:start;margin-top:10px;">
+
+  <div style="padding:8px 8px 0 0;display:flex;flex-direction:column;gap:8px;">
+    <div class="node node-tools" onclick="openPopup('t5')" style="font-size:0.73rem;">Scenario Analysis</div>
+    <div class="node node-tools" onclick="openPopup('t6')" style="font-size:0.73rem;margin-top:4px;">Modelling</div>
+    <div class="node node-tools" onclick="openPopup('t7')" style="font-size:0.73rem;margin-top:4px;">การศึกษาระบบคาดการณ์เตือนภัย</div>
+  </div>
+
+  <div style="background:#f0faf4;border:1.5px solid #b2d8be;border-top:none;padding:12px;display:flex;flex-direction:column;gap:8px;">
+
+    <!-- ทางเลือก block -->
+    <div style="border:2px solid #e59a5a;border-radius:10px;padding:10px;background:#fef3e8;">
+      <div style="font-weight:700;font-size:0.8rem;color:#7d3a00;margin-bottom:8px;text-align:center;">🔀 วิเคราะห์และจัดทำทางเลือกการพัฒนา</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <div class="node node-process" onclick="openPopup('alt1')" style="text-align:center;">
+          ทางเลือกไม่ดำเนินการ (BAU)
+        </div>
+        <div class="node node-process" onclick="openPopup('alt2')" style="text-align:center;">
+          ทางเลือกต่าง ๆ
+        </div>
+      </div>
+      <div class="arrow">▼</div>
+      <div class="node node-process" onclick="openPopup('s11')">
+        ประเมินผลกระทบทางเลือก เลือกทางเลือกที่เหมาะสม
+      </div>
+    </div>
+
+    <div class="arrow">▼</div>
+    <div class="node node-sea" onclick="openPopup('s12')">
+      <div class="node-title">วิเคราะห์และกำหนดมาตรการเพื่อความยั่งยืน</div>
+    </div>
+    <div class="arrow">▼</div>
+    <div class="node node-sea" onclick="openPopup('s13')">
+      <div class="node-title">พิจารณาทางเลือกการพัฒนา (ระดับวิธีดำเนินงาน)</div>
+    </div>
+    <div class="arrow">▼</div>
+    <!-- ผลผลิต 1 -->
+    <div class="node node-output" onclick="openPopup('out1')">
+      <div class="badge">📦 ผลผลิต 1</div>
+      <div class="node-title">รายงานการศึกษา SEA</div>
+    </div>
+  </div>
+
+  <div style="background:#fdf7f0;border:1.5px solid #e5c89a;border-top:none;padding:12px;display:flex;flex-direction:column;gap:8px;">
+    <div class="node node-plan" onclick="openPopup('p8')">
+      <div class="node-title">กำหนดยุทธศาสตร์ แผนงาน โครงการ</div>
+      <ul style="padding-left:14px;font-size:0.72rem;line-height:1.7;margin-top:4px;">
+        <li>แผนงานด้านที่ 1 การจัดการน้ำอุปโภคบริโภค</li>
+        <li>แผนงานด้านที่ 2 การสร้างความมั่นคงของน้ำภาคการผลิต</li>
+        <li>แผนงานด้านที่ 3 การจัดการน้ำท่วมและภัยแล้ง</li>
+        <li>แผนงานด้านที่ 4 การอนุรักษ์และฟื้นฟูระบบนิเวศทรัพยากรน้ำ</li>
+        <li>แผนงานด้านที่ 5 การบริหารจัดการแบบบริหารความเสี่ยง</li>
+      </ul>
+    </div>
+
+    <!-- ประชุมกลุ่มย่อย 3 -->
+    <div class="node node-meeting" onclick="openPopup('m3')" style="margin-top:4px;">
+      <div class="badge">การประชุมกลุ่มย่อย ครั้งที่ 3</div>
+    </div>
+  </div>
+</div>
+
+<!-- ── ROW 5: Outputs ── -->
+<div style="max-width:1300px;margin:0 auto;padding:0 20px 10px;display:grid;grid-template-columns:170px 1fr 1fr;gap:0 12px;align-items:start;margin-top:10px;">
+
+  <div style="padding:8px 8px 0 0;display:flex;flex-direction:column;gap:8px;">
+    <div class="node node-output" onclick="openPopup('out3')" style="font-size:0.73rem;">
+      📦 ผลผลิต 3<br>จัดทำฐานข้อมูล GIS
+    </div>
+    <div class="node node-output" onclick="openPopup('out4')" style="font-size:0.73rem;margin-top:4px;">
+      📦 ผลผลิต 4<br>จัดทำสื่อประชาสัมพันธ์
+    </div>
+  </div>
+
+  <div style="background:#f0faf4;border:1.5px solid #b2d8be;border-top:none;border-radius:0 0 10px 10px;padding:12px;display:flex;flex-direction:column;gap:8px;">
+    <!-- Summary note -->
+    <div class="note-box">
+      📌 ข้อเสนอวิสัยทัศน์ วัตถุประสงค์ เป้าหมายเพื่อการพัฒนาที่ยั่งยืน
+    </div>
+  </div>
+
+  <div style="background:#fdf7f0;border:1.5px solid #e5c89a;border-top:none;border-radius:0 0 10px 10px;padding:12px;display:flex;flex-direction:column;gap:8px;">
+
+    <!-- ตารางแผนงาน -->
+    <div class="node node-plan" onclick="openPopup('table1')" style="padding:10px;">
+      <div class="node-title" style="margin-bottom:8px;">📅 กำหนดแผนงาน / โครงการระยะต่าง ๆ</div>
+      <table style="width:100%;font-size:0.68rem;border-collapse:collapse;">
+        <thead>
+          <tr style="background:#d4a06a;color:#fff;">
+            <th style="padding:4px;border:1px solid #e5c89a;">แผนงาน</th>
+            <th style="padding:4px;border:1px solid #e5c89a;">ปี 66-70</th>
+            <th style="padding:4px;border:1px solid #e5c89a;">ปี 71-75</th>
+            <th style="padding:4px;border:1px solid #e5c89a;">ปี 76-80</th>
+            <th style="padding:4px;border:1px solid #e5c89a;">อนประมาณ</th>
+            <th style="padding:4px;border:1px solid #e5c89a;">หน่วยงานรับผิดชอบ</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr style="background:#fff7ee;">
+            <td style="padding:3px 4px;border:1px solid #e5c89a;">โครงการ/กิจกรรม</td>
+            <td style="padding:3px 4px;border:1px solid #e5c89a;"></td>
+            <td style="padding:3px 4px;border:1px solid #e5c89a;"></td>
+            <td style="padding:3px 4px;border:1px solid #e5c89a;"></td>
+            <td style="padding:3px 4px;border:1px solid #e5c89a;"></td>
+            <td style="padding:3px 4px;border:1px solid #e5c89a;"></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- ผลผลิต 2 + ประชุม -->
+    <div style="display:flex;gap:8px;align-items:stretch;">
+      <div class="node node-output" onclick="openPopup('out2')" style="flex:1;">
+        <div class="badge">📦 ผลผลิต 2</div>
+        <div class="node-title">รายงานแผนแม่บท</div>
+      </div>
+      <div class="node node-meeting" onclick="openPopup('m4')" style="flex:1;text-align:center;">
+        <div style="font-weight:700;">จัดประชุมต่อ (ร่าง)<br>ผลการศึกษา 1 ครั้ง</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════ -->
+<!-- RIGHT SIDEBAR — กระบวนการมีส่วนร่วม -->
+<!-- ═══════════════════════════════════════════════════ -->
+<div style="max-width:1300px;margin:0 auto 30px;padding:0 20px;">
+  <div style="display:flex;align-items:center;gap:10px;margin-top:14px;">
+    <div style="flex:1;height:2px;background:linear-gradient(90deg,transparent,#c0392b);"></div>
+    <div style="background:#c0392b;color:#fff;padding:8px 16px;border-radius:8px;font-weight:700;font-size:0.82rem;cursor:pointer;" onclick="openPopup('participation')">
+      🤝 กระบวนการมีส่วนร่วม / ประสานงานหน่วยงาน
+    </div>
+    <div style="flex:1;height:2px;background:linear-gradient(90deg,#c0392b,transparent);"></div>
+  </div>
+</div>
+
+<!-- ═══════════════ POPUP OVERLAY ═══════════════ -->
+<div class="overlay" id="overlay" onclick="closeOnOverlay(event)">
+  <div class="popup" id="popup">
+    <div class="popup-header" id="popupHeader">
+      <div class="popup-icon" id="popupIcon">📋</div>
+      <div>
+        <div class="popup-title" id="popupTitle">หัวข้อ</div>
+        <div class="popup-subtitle" id="popupSubtitle">รายละเอียด</div>
+      </div>
+      <button class="popup-close" onclick="closePopup()">✕</button>
+    </div>
+    <div class="popup-body" id="popupBody"></div>
+    <div class="popup-footer">
+      <button class="btn btn-secondary" onclick="closePopup()">ปิด</button>
+      <button class="btn btn-primary" onclick="saveNote()">💾 บันทึกความก้าวหน้า</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ JAVASCRIPT ═══════════════ -->
+<script>
+const nodes = {
+  "s1": {
+    "icon": "📋",
+    "title": "ทบทวนแผน / แผนงาน ข้อมูลพื้นฐาน",
+    "subtitle": "SEA — ขั้นตอนที่ 1",
+    "color": "#2d6e3e",
+    "type": "SEA",
+    "desc": "ทบทวนแผน แผนงาน และข้อมูลพื้นฐานของพื้นที่ลุ่มน้ำท่าจีน รวมถึงข้อมูลเชิงพื้นที่ สภาพภูมิประเทศ ลักษณะลุ่มน้ำ",
+    "tasks": [
+      "รวบรวมแผนพัฒนาพื้นที่ที่เกี่ยวข้อง",
+      "ทบทวนข้อมูลพื้นฐานลุ่มน้ำ",
+      "วิเคราะห์ขอบเขตลุ่มน้ำท่าจีน",
+      "จัดทำแผนที่ฐาน GIS"
+    ],
+    "note": "",
+    "linkedActivities": [
+      "1. ทบทวนรายละเอียดแผนและแผนงาน",
+      "2. ทบทวนและปรับปรุงข้อมูลพื้นฐาน"
+    ],
+    "details": [
+      "เชื่อมโยงแผนแนวตั้ง-แนวนอน ระดับนานาชาติ → ประเทศ → จังหวัด → ตำบล รวมแผนงานข้ามพรมแดน",
+      "ทบทวนยุทธศาสตร์ชาติ แผนพัฒนาฯ ฉบับที่ 13 แผนแม่บทน้ำ 20 ปี และ SDGs จัดทำ Gap Analysis เพื่อเป็นจุดตั้งต้นของ Scoping",
+      "เศรษฐกิจ · สังคม · สิ่งแวดล้อม · ผังน้ำ — อดีต ≥5 ปี · ปัจจุบัน · แนวโน้ม 2580",
+      "รวบรวมข้อมูลทุติยภูมิ 22 ลุ่มน้ำในมาตรฐานเดียวกัน ลุ่มน้ำชายแดนเก็บเพิ่ม 15 กม. จากแนวชายแดน"
+    ],
+    "inputs": [
+      "แผน ยุทธศาสตร์ กฎหมาย ข้อมูลพื้นฐาน และข้อห่วงกังวลของผู้มีส่วนได้เสีย",
+      "ข้อมูลสำหรับกำหนดขอบเขต ประเด็นยุทธศาสตร์ วิสัยทัศน์ และตัวชี้วัด",
+      "ทบทวนยุทธศาสตร์ชาติ แผนพัฒนาฯ ฉบับที่ 13 แผนแม่บทน้ำ 20 ปี และ SDGs จัดทำ Gap Analysis เพื่อเป็นจุดตั้งต้นของ Scoping",
+      "รวบรวมข้อมูลทุติยภูมิ 22 ลุ่มน้ำในมาตรฐานเดียวกัน ลุ่มน้ำชายแดนเก็บเพิ่ม 15 กม. จากแนวชายแดน"
+    ],
+    "outputs": [
+      "รายงานประเมินสิ่งแวดล้อมระดับยุทธศาสตร์ฉบับวิชาการ",
+      "รายงาน SEA ฉบับประชาชน",
+      "ผลวิเคราะห์ทางเลือกและมาตรการเพื่อความยั่งยืนที่ใช้บูรณาการเข้าสู่แผนแม่บท",
+      "แผนแม่บท 5 ด้าน",
+      "แผนงาน/โครงการ 3 ระยะ",
+      "ผลประเมินเศรษฐศาสตร์และเศรษฐศาสตร์สิ่งแวดล้อม",
+      "ข้อเสนอแนะเชิงนโยบาย การขับเคลื่อน ความเสี่ยง และการติดตามประเมินผล"
+    ],
+    "toolsUsed": [
+      "Policy Review Matrix",
+      "Trend Analysis + GIS"
+    ],
+    "reports": [
+      "Inception Report",
+      "Progress Report 1"
+    ],
+    "domains": [
+      "ด้านที่ 1 น้ำอุปโภคบริโภค",
+      "ด้านที่ 2 น้ำภาคการผลิต",
+      "ด้านที่ 5 การบริหารจัดการ",
+      "ด้านที่ 3 น้ำท่วมและอุทกภัย",
+      "ด้านที่ 4 ระบบนิเวศทรัพยากรน้ำ"
+    ],
+    "meetings": [
+      "ประชุมปฐมนิเทศ",
+      "ประชุมกลุ่มย่อย ครั้งที่ 1"
+    ],
+    "sources": [
+      "คู่มือ SEA กระบวนการ 1 หน้า 8-10; แผนแม่บทน้ำ หน้า 98; รายละเอียดจากแบบ 2",
+      "คู่มือ SEA กระบวนการ 2; รายละเอียดประกอบจากแบบ 2 และเอกสาร TC_Ch ที่อ้างใน popup"
+    ],
+    "academicNotes": []
+  },
+  "s2": {
+    "icon": "📜",
+    "title": "ทบทวนนโยบาย แผนระดับต่าง ๆ",
+    "subtitle": "SEA",
+    "color": "#2d6e3e",
+    "type": "SEA",
+    "desc": "ทบทวนนโยบายและแผนระดับชาติ ภูมิภาค และท้องถิ่น ที่เกี่ยวข้องกับการบริหารจัดการทรัพยากรน้ำในลุ่มน้ำท่าจีน",
+    "tasks": [
+      "ทบทวนแผนพัฒนาเศรษฐกิจและสังคมแห่งชาติ",
+      "ทบทวนยุทธศาสตร์ชาติ 20 ปี",
+      "ทบทวนแผนแม่บทน้ำ 20 ปี",
+      "ทบทวนแผนปฏิบัติการลุ่มน้ำ"
+    ],
+    "note": "",
+    "linkedActivities": [
+      "1. ทบทวนรายละเอียดแผนและแผนงาน"
+    ],
+    "details": [
+      "เชื่อมโยงแผนแนวตั้ง-แนวนอน ระดับนานาชาติ → ประเทศ → จังหวัด → ตำบล รวมแผนงานข้ามพรมแดน",
+      "ทบทวนยุทธศาสตร์ชาติ แผนพัฒนาฯ ฉบับที่ 13 แผนแม่บทน้ำ 20 ปี และ SDGs จัดทำ Gap Analysis เพื่อเป็นจุดตั้งต้นของ Scoping"
+    ],
+    "inputs": [
+      "แผน ยุทธศาสตร์ กฎหมาย ข้อมูลพื้นฐาน และข้อห่วงกังวลของผู้มีส่วนได้เสีย",
+      "ข้อมูลสำหรับกำหนดขอบเขต ประเด็นยุทธศาสตร์ วิสัยทัศน์ และตัวชี้วัด",
+      "ทบทวนยุทธศาสตร์ชาติ แผนพัฒนาฯ ฉบับที่ 13 แผนแม่บทน้ำ 20 ปี และ SDGs จัดทำ Gap Analysis เพื่อเป็นจุดตั้งต้นของ Scoping"
+    ],
+    "outputs": [
+      "รายงานประเมินสิ่งแวดล้อมระดับยุทธศาสตร์ฉบับวิชาการ",
+      "รายงาน SEA ฉบับประชาชน",
+      "ผลวิเคราะห์ทางเลือกและมาตรการเพื่อความยั่งยืนที่ใช้บูรณาการเข้าสู่แผนแม่บท"
+    ],
+    "toolsUsed": [
+      "Policy Review Matrix"
+    ],
+    "reports": [
+      "Inception Report",
+      "Progress Report 1"
+    ],
+    "domains": [
+      "ด้านที่ 1 น้ำอุปโภคบริโภค",
+      "ด้านที่ 2 น้ำภาคการผลิต",
+      "ด้านที่ 5 การบริหารจัดการ"
+    ],
+    "meetings": [
+      "ประชุมปฐมนิเทศ"
+    ],
+    "sources": [
+      "คู่มือ SEA กระบวนการ 1 หน้า 8-10; แผนแม่บทน้ำ หน้า 98; รายละเอียดจากแบบ 2"
+    ],
+    "academicNotes": []
+  },
+  "s3": {
+    "icon": "📊",
+    "title": "วิเคราะห์ข้อมูลเศรษฐกิจ สังคม สิ่งแวดล้อม",
+    "subtitle": "SEA",
+    "color": "#2d6e3e",
+    "type": "SEA",
+    "desc": "วิเคราะห์ศักยภาพด้านน้ำ ผลแบบจำลอง และข้อมูลเศรษฐกิจ สังคม สิ่งแวดล้อมในพื้นที่ลุ่มน้ำ",
+    "tasks": [
+      "วิเคราะห์ข้อมูลเศรษฐกิจในลุ่มน้ำ",
+      "วิเคราะห์ข้อมูลสังคมและประชากร",
+      "วิเคราะห์สถานภาพสิ่งแวดล้อม",
+      "ประมวลผลแบบจำลองน้ำ"
+    ],
+    "note": "",
+    "linkedActivities": [
+      "2. ทบทวนและปรับปรุงข้อมูลพื้นฐาน",
+      "3. วิเคราะห์ศักยภาพปริมาณน้ำ",
+      "4. วิเคราะห์แบบจำลองอัตราการไหล"
+    ],
+    "details": [
+      "เศรษฐกิจ · สังคม · สิ่งแวดล้อม · ผังน้ำ — อดีต ≥5 ปี · ปัจจุบัน · แนวโน้ม 2580",
+      "รวบรวมข้อมูลทุติยภูมิ 22 ลุ่มน้ำในมาตรฐานเดียวกัน ลุ่มน้ำชายแดนเก็บเพิ่ม 15 กม. จากแนวชายแดน",
+      "แหล่งน้ำต้นทุน · ความต้องการรายภาคส่วน · น้ำเพื่อนิเวศ · ผลกระทบ Climate Change",
+      "แบบจำลองสมดุลน้ำ Hydrologic Model ย้อนหลัง ≥30 ปี คาดการณ์ภายใต้ IPCC Scenario",
+      "Hydrodynamic 5 กรณี: ปัจจุบัน + ภูมิอากาศ + ระยะ 1–2–3",
+      "ใช้ผลจำลองในการกำหนดพื้นที่น้ำท่วม-แล้ง และตรวจสอบทางเลือกการพัฒนา"
+    ],
+    "inputs": [
+      "แผน ยุทธศาสตร์ กฎหมาย ข้อมูลพื้นฐาน และข้อห่วงกังวลของผู้มีส่วนได้เสีย",
+      "ข้อมูลสำหรับกำหนดขอบเขต ประเด็นยุทธศาสตร์ วิสัยทัศน์ และตัวชี้วัด",
+      "รวบรวมข้อมูลทุติยภูมิ 22 ลุ่มน้ำในมาตรฐานเดียวกัน ลุ่มน้ำชายแดนเก็บเพิ่ม 15 กม. จากแนวชายแดน",
+      "แบบจำลองสมดุลน้ำ Hydrologic Model ย้อนหลัง ≥30 ปี คาดการณ์ภายใต้ IPCC Scenario",
+      "ใช้ผลจำลองในการกำหนดพื้นที่น้ำท่วม-แล้ง และตรวจสอบทางเลือกการพัฒนา"
+    ],
+    "outputs": [
+      "แผนแม่บท 5 ด้าน",
+      "แผนงาน/โครงการ 3 ระยะ",
+      "ผลประเมินเศรษฐศาสตร์และเศรษฐศาสตร์สิ่งแวดล้อม",
+      "ข้อเสนอแนะเชิงนโยบาย การขับเคลื่อน ความเสี่ยง และการติดตามประเมินผล"
+    ],
+    "toolsUsed": [
+      "Trend Analysis + GIS",
+      "แบบจำลองสมดุลน้ำ",
+      "แบบจำลองชลศาสตร์"
+    ],
+    "reports": [
+      "Inception Report",
+      "Progress Report 1"
+    ],
+    "domains": [
+      "ด้านที่ 1 น้ำอุปโภคบริโภค",
+      "ด้านที่ 2 น้ำภาคการผลิต",
+      "ด้านที่ 3 น้ำท่วมและอุทกภัย",
+      "ด้านที่ 4 ระบบนิเวศทรัพยากรน้ำ"
+    ],
+    "meetings": [
+      "ประชุมปฐมนิเทศ",
+      "ประชุมกลุ่มย่อย ครั้งที่ 1",
+      "ประชุมกลุ่มย่อย ครั้งที่ 2"
+    ],
+    "sources": [
+      "คู่มือ SEA กระบวนการ 2; รายละเอียดประกอบจากแบบ 2 และเอกสาร TC_Ch ที่อ้างใน popup",
+      "คู่มือ SEA กระบวนการ 3 หน้า 13-14; รายละเอียด Water Balance จากแบบ 2",
+      "คู่มือ SEA กระบวนการ 4 หน้า 14; รายละเอียด Hydrodynamic จากแบบ 2"
+    ],
+    "academicNotes": []
+  },
+  "s4": {
+    "icon": "👥",
+    "title": "วิเคราะห์ประเด็นปัญหา ความคาดหวัง",
+    "subtitle": "SEA — ผู้มีส่วนได้ส่วนเสีย",
+    "color": "#2d6e3e",
+    "type": "SEA",
+    "desc": "วิเคราะห์ประเด็นปัญหา ความคาดหวัง และข้อห่วงกังวล ของผู้มีส่วนได้ส่วนเสียในพื้นที่ลุ่มน้ำ",
+    "tasks": [
+      "จัดทำแบบสอบถาม/สำรวจความคิดเห็น",
+      "วิเคราะห์ความต้องการและความคาดหวัง",
+      "ประมวลข้อห่วงกังวลหลัก",
+      "จัดทำรายงานสรุปประเด็น"
+    ],
+    "note": "",
+    "linkedActivities": [
+      "5. วิเคราะห์สภาพปัญหา",
+      "19. ประชาสัมพันธ์และการมีส่วนร่วม"
+    ],
+    "details": [
+      "ขนาด · ความรุนแรง · ช่วงเวลา · ความเสียหาย — ระบุพื้นที่วิกฤติ / ซ้ำซาก",
+      "วิเคราะห์เชิงปริมาณ+คุณภาพ ทั้งมิติสิ่งแวดล้อมและวิศวกรรม ใช้ Root Cause Analysis + Network Analysis",
+      "Media Trip 2 ครั้ง · VDO 2 เรื่อง · แบบสอบถามความพึงพอใจ",
+      "ส่งมอบเป็นผลผลิตที่ 4 — สื่อประชาสัมพันธ์"
+    ],
+    "inputs": [
+      "แผน ยุทธศาสตร์ กฎหมาย ข้อมูลพื้นฐาน และข้อห่วงกังวลของผู้มีส่วนได้เสีย",
+      "ข้อมูลสำหรับกำหนดขอบเขต ประเด็นยุทธศาสตร์ วิสัยทัศน์ และตัวชี้วัด",
+      "วิเคราะห์เชิงปริมาณ+คุณภาพ ทั้งมิติสิ่งแวดล้อมและวิศวกรรม ใช้ Root Cause Analysis + Network Analysis",
+      "ทางเลือกที่เหมาะสม มาตรการเพื่อความยั่งยืน แผนงานโครงการ และข้อมูล GIS/เศรษฐศาสตร์",
+      "ข้อมูลสำหรับจัดทำแผนแม่บท รายงานฉบับสมบูรณ์ และข้อเสนอเชิงนโยบาย",
+      "ส่งมอบเป็นผลผลิตที่ 4 — สื่อประชาสัมพันธ์"
+    ],
+    "outputs": [
+      "แผนแม่บท 5 ด้าน",
+      "แผนงาน/โครงการ 3 ระยะ",
+      "ผลประเมินเศรษฐศาสตร์และเศรษฐศาสตร์สิ่งแวดล้อม",
+      "ข้อเสนอแนะเชิงนโยบาย การขับเคลื่อน ความเสี่ยง และการติดตามประเมินผล",
+      "แผ่นพับ ป้ายไวนิล Infographic จดหมายข่าว วีดิทัศน์ และเอกสารประกอบการประชุม",
+      "กิจกรรมสร้างการรับรู้ผ่านสื่อ 2 ครั้ง",
+      "แบบสอบถามและรายงานสรุปผลกิจกรรม"
+    ],
+    "toolsUsed": [
+      "Cause Chain / Root Cause",
+      "Network Analysis",
+      "สื่อประชาสัมพันธ์"
+    ],
+    "reports": [
+      "Inception Report",
+      "Progress Report 1",
+      "Progress Report 2",
+      "Draft Final Report",
+      "Final Report"
+    ],
+    "domains": [
+      "ด้านที่ 1 น้ำอุปโภคบริโภค",
+      "ด้านที่ 3 น้ำท่วมและอุทกภัย",
+      "ด้านที่ 4 ระบบนิเวศทรัพยากรน้ำ",
+      "ด้านที่ 5 การบริหารจัดการ"
+    ],
+    "meetings": [
+      "ประชุมปฐมนิเทศ",
+      "ประชุมกลุ่มย่อย ครั้งที่ 1",
+      "ประชุมกลุ่มย่อย ครั้งที่ 2",
+      "ประชุมกลุ่มย่อย ครั้งที่ 3",
+      "mFinal",
+      "ประชาสัมพันธ์และเผยแพร่ผล"
+    ],
+    "sources": [
+      "คู่มือ SEA กระบวนการ 5; รายละเอียดประกอบจากแบบ 2 และเอกสาร TC_Ch ที่อ้างใน popup",
+      "คู่มือ SEA กระบวนการ 19 หน้า 68, 70-73; รายละเอียดเวทีจากแบบ 2"
+    ],
+    "academicNotes": []
+  },
+  "s5": {
+    "icon": "🔗",
+    "title": "วิเคราะห์ห่วงโซ่ สาเหตุ ช่องว่าง",
+    "subtitle": "SEA — Root Cause Analysis",
+    "color": "#2d6e3e",
+    "type": "SEA",
+    "desc": "วิเคราะห์ห่วงโซ่สาเหตุและผล ช่องว่าง แรงขับเคลื่อนของการพัฒนาพื้นที่ลุ่มน้ำท่าจีน",
+    "tasks": [
+      "ทำ Root Cause Analysis",
+      "วิเคราะห์ Cause Chain",
+      "ระบุช่องว่างการพัฒนา",
+      "จัดทำ System Thinking Diagram"
+    ],
+    "note": "",
+    "linkedActivities": [
+      "5. วิเคราะห์สภาพปัญหา"
+    ],
+    "details": [
+      "ขนาด · ความรุนแรง · ช่วงเวลา · ความเสียหาย — ระบุพื้นที่วิกฤติ / ซ้ำซาก",
+      "วิเคราะห์เชิงปริมาณ+คุณภาพ ทั้งมิติสิ่งแวดล้อมและวิศวกรรม ใช้ Root Cause Analysis + Network Analysis"
+    ],
+    "inputs": [
+      "แผน ยุทธศาสตร์ กฎหมาย ข้อมูลพื้นฐาน และข้อห่วงกังวลของผู้มีส่วนได้เสีย",
+      "ข้อมูลสำหรับกำหนดขอบเขต ประเด็นยุทธศาสตร์ วิสัยทัศน์ และตัวชี้วัด",
+      "วิเคราะห์เชิงปริมาณ+คุณภาพ ทั้งมิติสิ่งแวดล้อมและวิศวกรรม ใช้ Root Cause Analysis + Network Analysis"
+    ],
+    "outputs": [
+      "แผนแม่บท 5 ด้าน",
+      "แผนงาน/โครงการ 3 ระยะ",
+      "ผลประเมินเศรษฐศาสตร์และเศรษฐศาสตร์สิ่งแวดล้อม",
+      "ข้อเสนอแนะเชิงนโยบาย การขับเคลื่อน ความเสี่ยง และการติดตามประเมินผล"
+    ],
+    "toolsUsed": [
+      "Cause Chain / Root Cause",
+      "Network Analysis"
+    ],
+    "reports": [
+      "Inception Report",
+      "Progress Report 1"
+    ],
+    "domains": [
+      "ด้านที่ 1 น้ำอุปโภคบริโภค",
+      "ด้านที่ 3 น้ำท่วมและอุทกภัย",
+      "ด้านที่ 4 ระบบนิเวศทรัพยากรน้ำ"
+    ],
+    "meetings": [
+      "ประชุมปฐมนิเทศ",
+      "ประชุมกลุ่มย่อย ครั้งที่ 1"
+    ],
+    "sources": [
+      "คู่มือ SEA กระบวนการ 5; รายละเอียดประกอบจากแบบ 2 และเอกสาร TC_Ch ที่อ้างใน popup"
+    ],
+    "academicNotes": []
+  },
+  "s6": {
+    "icon": "🎯",
+    "title": "วิเคราะห์ประเด็นสำคัญในการตัดสินใจ",
+    "subtitle": "SEA — ยุทธศาสตร์",
+    "color": "#2d6e3e",
+    "type": "SEA",
+    "desc": "วิเคราะห์ประเด็นสำคัญในการตัดสินใจ ประเด็นยุทธศาสตร์ วัตถุประสงค์เพื่อการพัฒนาที่ยั่งยืน และตัวชี้วัด",
+    "tasks": [
+      "ระบุประเด็นยุทธศาสตร์หลัก",
+      "กำหนด SDG targets ที่เกี่ยวข้อง",
+      "พัฒนาตัวชี้วัด (KPI)",
+      "จัดทำกรอบการประเมิน"
+    ],
+    "note": "",
+    "linkedActivities": [
+      "8. วิเคราะห์ประเด็นยุทธศาสตร์และเป้าหมาย"
+    ],
+    "details": [
+      "Strategic Indicators (เศรษฐกิจ/สังคม/สิ่งแวดล้อม) + Baseline Assessment ปี 2568",
+      "ครอบคลุมผลกระทบข้ามลุ่มน้ำและข้ามพรมแดน เป็นจุดเข้าสู่การกำหนดวัตถุประสงค์-วิสัยทัศน์"
+    ],
+    "inputs": [
+      "แผน ยุทธศาสตร์ กฎหมาย ข้อมูลพื้นฐาน และข้อห่วงกังวลของผู้มีส่วนได้เสีย",
+      "ข้อมูลสำหรับกำหนดขอบเขต ประเด็นยุทธศาสตร์ วิสัยทัศน์ และตัวชี้วัด",
+      "ครอบคลุมผลกระทบข้ามลุ่มน้ำและข้ามพรมแดน เป็นจุดเข้าสู่การกำหนดวัตถุประสงค์-วิสัยทัศน์"
+    ],
+    "outputs": [
+      "รายงานประเมินสิ่งแวดล้อมระดับยุทธศาสตร์ฉบับวิชาการ",
+      "รายงาน SEA ฉบับประชาชน",
+      "ผลวิเคราะห์ทางเลือกและมาตรการเพื่อความยั่งยืนที่ใช้บูรณาการเข้าสู่แผนแม่บท",
+      "แผนแม่บท 5 ด้าน",
+      "แผนงาน/โครงการ 3 ระยะ",
+      "ผลประเมินเศรษฐศาสตร์และเศรษฐศาสตร์สิ่งแวดล้อม"
+    ],
+    "toolsUsed": [
+      "Strategic Indicators"
+    ],
+    "reports": [
+      "Progress Report 1"
+    ],
+    "domains": [
+      "ด้านที่ 1 น้ำอุปโภคบริโภค",
+      "ด้านที่ 2 น้ำภาคการผลิต",
+      "ด้านที่ 4 ระบบนิเวศทรัพยากรน้ำ",
+      "ด้านที่ 5 การบริหารจัดการ"
+    ],
+    "meetings": [
+      "ประชุมกลุ่มย่อย ครั้งที่ 1"
+    ],
+    "sources": [
+      "คู่มือ SEA กระบวนการ 8 หน้า 16-17; Baseline และตัวชี้วัดจากแบบ 2"
+    ],
+    "academicNotes": []
+  },
+  "s7": {
+    "icon": "⚠️",
+    "title": "วิเคราะห์ระบบคาดการณ์เตือนภัย",
+    "subtitle": "SEA — การรองรับภัย",
+    "color": "#2d6e3e",
+    "type": "SEA",
+    "desc": "วิเคราะห์ระบบคาดการณ์เตือนภัยและแนวทางเพิ่มความสามารถในการรองรับสถานการณ์",
+    "tasks": [
+      "ประเมินระบบเตือนภัยปัจจุบัน",
+      "วิเคราะห์ช่องว่างและความเสี่ยง",
+      "เสนอแนะแนวทางปรับปรุง",
+      "จัดทำแผนรองรับภัย"
+    ],
+    "note": "",
+    "linkedActivities": [
+      "6. วิเคราะห์ระบบคาดการณ์เตือนภัย",
+      "7. แนวทางเพิ่มขีดความสามารถองค์กรน้ำ"
+    ],
+    "details": [
+      "ทบทวนระบบเตือน: น้ำท่วม · น้ำแล้ง · คุณภาพน้ำ + เสนอจุดเตือนใหม่",
+      "อ้างอิงจากผังน้ำ สทนช. และงานศึกษาอื่น เสนอระบบเตือนน้ำหลาก โคลนถล่ม มลพิษ",
+      "คณะกรรมการลุ่มน้ำ · WUA · JMC · กลุ่มผู้ใช้น้ำ — อ้างอิง พ.ร.บ.ทรัพยากรน้ำ 2561",
+      "วิเคราะห์รูปแบบองค์กรที่เหมาะสม + แผนพัฒนาประสิทธิภาพ + บทบาทหน้าที่"
+    ],
+    "inputs": [
+      "แผน ยุทธศาสตร์ กฎหมาย ข้อมูลพื้นฐาน และข้อห่วงกังวลของผู้มีส่วนได้เสีย",
+      "ข้อมูลสำหรับกำหนดขอบเขต ประเด็นยุทธศาสตร์ วิสัยทัศน์ และตัวชี้วัด",
+      "อ้างอิงจากผังน้ำ สทนช. และงานศึกษาอื่น เสนอระบบเตือนน้ำหลาก โคลนถล่ม มลพิษ",
+      "วิเคราะห์รูปแบบองค์กรที่เหมาะสม + แผนพัฒนาประสิทธิภาพ + บทบาทหน้าที่"
+    ],
+    "outputs": [
+      "แผนแม่บท 5 ด้าน",
+      "แผนงาน/โครงการ 3 ระยะ",
+      "ผลประเมินเศรษฐศาสตร์และเศรษฐศาสตร์สิ่งแวดล้อม",
+      "ข้อเสนอแนะเชิงนโยบาย การขับเคลื่อน ความเสี่ยง และการติดตามประเมินผล"
+    ],
+    "toolsUsed": [
+      "Trend Analysis + GIS",
+      "Stakeholder Analysis"
+    ],
+    "reports": [
+      "Inception Report",
+      "Progress Report 1"
+    ],
+    "domains": [
+      "ด้านที่ 3 น้ำท่วมและอุทกภัย",
+      "ด้านที่ 5 การบริหารจัดการ"
+    ],
+    "meetings": [
+      "ประชุมกลุ่มย่อย ครั้งที่ 1"
+    ],
+    "sources": [
+      "คู่มือ SEA กระบวนการ 6; รายละเอียดประกอบจากแบบ 2 และเอกสาร TC_Ch ที่อ้างใน popup",
+      "คู่มือ SEA กระบวนการ 7; รายละเอียดประกอบจากแบบ 2 และเอกสาร TC_Ch ที่อ้างใน popup"
+    ],
+    "academicNotes": []
+  },
+  "s8": {
+    "icon": "📣",
+    "title": "วิเคราะห์ผู้มีส่วนได้ส่วนเสีย",
+    "subtitle": "SEA — Stakeholder Analysis",
+    "color": "#2d6e3e",
+    "type": "SEA",
+    "desc": "วิเคราะห์ผู้มีส่วนได้ส่วนเสีย จัดทำแผนการสื่อสารและแผนการมีส่วนร่วมของภาคส่วนต่าง ๆ",
+    "tasks": [
+      "จัดทำ Stakeholder Map",
+      "วิเคราะห์อิทธิพลและความสนใจ",
+      "ออกแบบแผนสื่อสาร",
+      "กำหนดช่องทางการมีส่วนร่วม"
+    ],
+    "note": "",
+    "linkedActivities": [
+      "19. ประชาสัมพันธ์และการมีส่วนร่วม"
+    ],
+    "details": [
+      "Media Trip 2 ครั้ง · VDO 2 เรื่อง · แบบสอบถามความพึงพอใจ",
+      "ส่งมอบเป็นผลผลิตที่ 4 — สื่อประชาสัมพันธ์"
+    ],
+    "inputs": [
+      "ทางเลือกที่เหมาะสม มาตรการเพื่อความยั่งยืน แผนงานโครงการ และข้อมูล GIS/เศรษฐศาสตร์",
+      "ข้อมูลสำหรับจัดทำแผนแม่บท รายงานฉบับสมบูรณ์ และข้อเสนอเชิงนโยบาย",
+      "ส่งมอบเป็นผลผลิตที่ 4 — สื่อประชาสัมพันธ์"
+    ],
+    "outputs": [
+      "แผ่นพับ ป้ายไวนิล Infographic จดหมายข่าว วีดิทัศน์ และเอกสารประกอบการประชุม",
+      "กิจกรรมสร้างการรับรู้ผ่านสื่อ 2 ครั้ง",
+      "แบบสอบถามและรายงานสรุปผลกิจกรรม"
+    ],
+    "toolsUsed": [
+      "สื่อประชาสัมพันธ์"
+    ],
+    "reports": [
+      "Inception Report",
+      "Progress Report 1",
+      "Progress Report 2",
+      "Draft Final Report",
+      "Final Report"
+    ],
+    "domains": [
+      "ด้านที่ 5 การบริหารจัดการ"
+    ],
+    "meetings": [
+      "ประชุมปฐมนิเทศ",
+      "ประชุมกลุ่มย่อย ครั้งที่ 1",
+      "ประชุมกลุ่มย่อย ครั้งที่ 2",
+      "ประชุมกลุ่มย่อย ครั้งที่ 3",
+      "mFinal",
+      "ประชาสัมพันธ์และเผยแพร่ผล"
+    ],
+    "sources": [
+      "คู่มือ SEA กระบวนการ 19 หน้า 68, 70-73; รายละเอียดเวทีจากแบบ 2"
+    ],
+    "academicNotes": []
+  },
+  "s9": {
+    "icon": "🗄️",
+    "title": "รวบรวม จัดทำฐานข้อมูล",
+    "subtitle": "SEA — ฐานข้อมูล",
+    "color": "#2d6e3e",
+    "type": "SEA",
+    "desc": "รวบรวมและจัดทำฐานข้อมูลการเปลี่ยนแปลง แนวโน้ม ของประเด็นยุทธศาสตร์จากอดีตถึงปัจจุบัน",
+    "tasks": [
+      "รวบรวมข้อมูลอนุกรมเวลา",
+      "วิเคราะห์แนวโน้มการเปลี่ยนแปลง",
+      "จัดทำฐานข้อมูล GIS",
+      "สร้างแดชบอร์ดติดตาม"
+    ],
+    "note": "",
+    "linkedActivities": [
+      "2. ทบทวนและปรับปรุงข้อมูลพื้นฐาน",
+      "8. วิเคราะห์ประเด็นยุทธศาสตร์และเป้าหมาย",
+      "18. จัดทำฐานข้อมูล GIS"
+    ],
+    "details": [
+      "เศรษฐกิจ · สังคม · สิ่งแวดล้อม · ผังน้ำ — อดีต ≥5 ปี · ปัจจุบัน · แนวโน้ม 2580",
+      "รวบรวมข้อมูลทุติยภูมิ 22 ลุ่มน้ำในมาตรฐานเดียวกัน ลุ่มน้ำชายแดนเก็บเพิ่ม 15 กม. จากแนวชายแดน",
+      "Strategic Indicators (เศรษฐกิจ/สังคม/สิ่งแวดล้อม) + Baseline Assessment ปี 2568",
+      "ครอบคลุมผลกระทบข้ามลุ่มน้ำและข้ามพรมแดน เป็นจุดเข้าสู่การกำหนดวัตถุประสงค์-วิสัยทัศน์",
+      "WGS 1984 · Data Dictionary · Information System · เชื่อม TWP (สทนช.001)",
+      "ค้นหาตามพื้นที่/หน่วยงาน/ปี ส่งมอบเป็นผลผลิตที่ 3"
+    ],
+    "inputs": [
+      "แผน ยุทธศาสตร์ กฎหมาย ข้อมูลพื้นฐาน และข้อห่วงกังวลของผู้มีส่วนได้เสีย",
+      "ข้อมูลสำหรับกำหนดขอบเขต ประเด็นยุทธศาสตร์ วิสัยทัศน์ และตัวชี้วัด",
+      "รวบรวมข้อมูลทุติยภูมิ 22 ลุ่มน้ำในมาตรฐานเดียวกัน ลุ่มน้ำชายแดนเก็บเพิ่ม 15 กม. จากแนวชายแดน",
+      "ครอบคลุมผลกระทบข้ามลุ่มน้ำและข้ามพรมแดน เป็นจุดเข้าสู่การกำหนดวัตถุประสงค์-วิสัยทัศน์",
+      "ทางเลือกที่เหมาะสม มาตรการเพื่อความยั่งยืน แผนงานโครงการ และข้อมูล GIS/เศรษฐศาสตร์",
+      "ข้อมูลสำหรับจัดทำแผนแม่บท รายงานฉบับสมบูรณ์ และข้อเสนอเชิงนโยบาย",
+      "ค้นหาตามพื้นที่/หน่วยงาน/ปี ส่งมอบเป็นผลผลิตที่ 3"
+    ],
+    "outputs": [
+      "แผนแม่บท 5 ด้าน",
+      "แผนงาน/โครงการ 3 ระยะ",
+      "ผลประเมินเศรษฐศาสตร์และเศรษฐศาสตร์สิ่งแวดล้อม",
+      "ข้อเสนอแนะเชิงนโยบาย การขับเคลื่อน ความเสี่ยง และการติดตามประเมินผล",
+      "รายงานประเมินสิ่งแวดล้อมระดับยุทธศาสตร์ฉบับวิชาการ",
+      "รายงาน SEA ฉบับประชาชน",
+      "ผลวิเคราะห์ทางเลือกและมาตรการเพื่อความยั่งยืนที่ใช้บูรณาการเข้าสู่แผนแม่บท",
+      "ชั้นข้อมูลพื้นที่ ปัญหาน้ำ โครงการ แผนงาน สถานีเตือนภัย และข้อมูลสนับสนุน",
+      "Data Dictionary และบัญชีรายการข้อมูล",
+      "ระบบค้นหาข้อมูลตามพื้นที่ หน่วยงาน หรือปี พ.ศ."
+    ],
+    "toolsUsed": [
+      "Trend Analysis + GIS",
+      "Strategic Indicators",
+      "GIS Database"
+    ],
+    "reports": [
+      "Inception Report",
+      "Progress Report 1",
+      "Draft Final Report",
+      "Final Report"
+    ],
+    "domains": [
+      "ด้านที่ 1 น้ำอุปโภคบริโภค",
+      "ด้านที่ 2 น้ำภาคการผลิต",
+      "ด้านที่ 3 น้ำท่วมและอุทกภัย",
+      "ด้านที่ 4 ระบบนิเวศทรัพยากรน้ำ",
+      "ด้านที่ 5 การบริหารจัดการ"
+    ],
+    "meetings": [
+      "ประชุมปฐมนิเทศ",
+      "ประชุมกลุ่มย่อย ครั้งที่ 1",
+      "mFinal"
+    ],
+    "sources": [
+      "คู่มือ SEA กระบวนการ 2; รายละเอียดประกอบจากแบบ 2 และเอกสาร TC_Ch ที่อ้างใน popup",
+      "คู่มือ SEA กระบวนการ 8 หน้า 16-17; Baseline และตัวชี้วัดจากแบบ 2",
+      "คู่มือ SEA กระบวนการ 18 หน้า 19; แผนแม่บทน้ำ หน้า 98-107"
+    ],
+    "academicNotes": []
+  },
+  "s10": {
+    "icon": "🗺️",
+    "title": "กำหนดวัตถุประสงค์ เป้าหมายทิศทาง",
+    "subtitle": "SEA — ทิศทางการพัฒนา",
+    "color": "#2d6e3e",
+    "type": "SEA",
+    "desc": "กำหนดวัตถุประสงค์ เป้าหมาย ทิศทางการพัฒนา และทางเลือกอันดับต้นลุ่มน้ำท่าจีน",
+    "tasks": [
+      "กำหนดวัตถุประสงค์หลัก",
+      "ตั้งเป้าหมายเชิงปริมาณ",
+      "ระบุทิศทางการพัฒนา",
+      "จัดลำดับทางเลือก"
+    ],
+    "note": "",
+    "linkedActivities": [
+      "11. กำหนดวัตถุประสงค์และวิสัยทัศน์ลุ่มน้ำ"
+    ],
+    "details": [
+      "สอดคล้อง IWRM และผล SEA ขั้นตอน 9–10 ครอบคลุม 4 มิติ",
+      "เชื่อมโยงเศรษฐกิจ/สังคม/สิ่งแวดล้อม/วิศวกรรม กำหนดร่วมกับคณะกรรมการลุ่มน้ำ"
+    ],
+    "inputs": [
+      "ทางเลือกที่เหมาะสม มาตรการเพื่อความยั่งยืน แผนงานโครงการ และข้อมูล GIS/เศรษฐศาสตร์",
+      "ข้อมูลสำหรับจัดทำแผนแม่บท รายงานฉบับสมบูรณ์ และข้อเสนอเชิงนโยบาย",
+      "เชื่อมโยงเศรษฐกิจ/สังคม/สิ่งแวดล้อม/วิศวกรรม กำหนดร่วมกับคณะกรรมการลุ่มน้ำ"
+    ],
+    "outputs": [
+      "แผนแม่บท 5 ด้าน",
+      "แผนงาน/โครงการ 3 ระยะ",
+      "ผลประเมินเศรษฐศาสตร์และเศรษฐศาสตร์สิ่งแวดล้อม",
+      "ข้อเสนอแนะเชิงนโยบาย การขับเคลื่อน ความเสี่ยง และการติดตามประเมินผล"
+    ],
+    "toolsUsed": [
+      "Strategic Indicators"
+    ],
+    "reports": [
+      "Progress Report 2",
+      "Draft Final Report"
+    ],
+    "domains": [
+      "ด้านที่ 5 การบริหารจัดการ"
+    ],
+    "meetings": [
+      "ประชุมปฐมนิเทศ",
+      "ประชุมกลุ่มย่อย ครั้งที่ 1",
+      "นำเสนอต่อคณะกรรมการลุ่มน้ำ"
+    ],
+    "sources": [
+      "คู่มือ SEA กระบวนการ 11 หน้า 18; ต้องยืนยันหลังผลกระบวนการ 9-10"
+    ],
+    "academicNotes": [
+      "ร่างวิสัยทัศน์หรือเป้าหมายตั้งต้นทำได้ แต่การยืนยันต้องอาศัยผลทางเลือกและมาตรการจากกระบวนการ 9-10"
+    ]
+  },
+  "s11": {
+    "icon": "⚖️",
+    "title": "ประเมินผลกระทบทางเลือก",
+    "subtitle": "SEA — Alternative Assessment",
+    "color": "#2d6e3e",
+    "type": "SEA",
+    "desc": "ประเมินผลกระทบของแต่ละทางเลือกการพัฒนา และเลือกทางเลือกที่เหมาะสมที่สุด",
+    "tasks": [
+      "ประเมินผลกระทบ BAU",
+      "ประเมินทางเลือกอื่น ๆ",
+      "เปรียบเทียบตามตัวชี้วัด",
+      "คัดเลือกทางเลือกที่เหมาะสม"
+    ],
+    "note": "",
+    "linkedActivities": [
+      "9. พัฒนาทางเลือกและประเมินทางเลือก"
+    ],
+    "details": [
+      "BAU + ทางเลือก ≥2 แบบ — ประเมินผลทางตรง / อ้อม / สะสม / วงกว้าง",
+      "ทางเลือกอื่นต้องไม่เป็นแบบบวกเสริม (Add-up) ผู้เชี่ยวชาญ+ประชาชนร่วมประเมิน"
+    ],
+    "inputs": [
+      "ข้อมูลฐาน ตัวชี้วัด BAU ทางเลือกการพัฒนา และข้อคิดเห็นจากเวทีมีส่วนร่วม",
+      "ข้อมูลสำหรับประเมินทางเลือก ผลกระทบ และมาตรการเพื่อความยั่งยืน",
+      "ทางเลือกอื่นต้องไม่เป็นแบบบวกเสริม (Add-up) ผู้เชี่ยวชาญ+ประชาชนร่วมประเมิน"
+    ],
+    "outputs": [
+      "รายงานประเมินสิ่งแวดล้อมระดับยุทธศาสตร์ฉบับวิชาการ",
+      "รายงาน SEA ฉบับประชาชน",
+      "ผลวิเคราะห์ทางเลือกและมาตรการเพื่อความยั่งยืนที่ใช้บูรณาการเข้าสู่แผนแม่บท"
+    ],
+    "toolsUsed": [
+      "Scenario Analysis",
+      "Multi-Criteria Analysis"
+    ],
+    "reports": [
+      "Interim Report"
+    ],
+    "domains": [
+      "ด้านที่ 2 น้ำภาคการผลิต",
+      "ด้านที่ 3 น้ำท่วมและอุทกภัย",
+      "ด้านที่ 4 ระบบนิเวศทรัพยากรน้ำ"
+    ],
+    "meetings": [
+      "ประชุมกลุ่มย่อย ครั้งที่ 1",
+      "ประชุมกลุ่มย่อย ครั้งที่ 2",
+      "นำเสนอต่อคณะกรรมการลุ่มน้ำ",
+      "ประชุมกลุ่มย่อย ครั้งที่ 3"
+    ],
+    "sources": [
+      "คู่มือ SEA กระบวนการ 9 หน้า 17; BAU/ทางเลือกและ MCA จากแบบ 2"
+    ],
+    "academicNotes": []
+  },
+  "s12": {
+    "icon": "♻️",
+    "title": "วิเคราะห์และกำหนดมาตรการเพื่อความยั่งยืน",
+    "subtitle": "SEA — Sustainability Measures",
+    "color": "#2d6e3e",
+    "type": "SEA",
+    "desc": "วิเคราะห์และกำหนดมาตรการเพื่อความยั่งยืนทางเศรษฐกิจ สังคม และสิ่งแวดล้อม",
+    "tasks": [
+      "วิเคราะห์ผลกระทบสิ่งแวดล้อม",
+      "กำหนดมาตรการป้องกัน",
+      "ออกแบบมาตรการติดตาม",
+      "จัดทำแผนปฏิบัติการ"
+    ],
+    "note": "",
+    "linkedActivities": [
+      "10. กำหนดมาตรการเพื่อความยั่งยืน"
+    ],
+    "details": [
+      "ส่งเสริม (Enhancement) · หลีกเลี่ยง (Avoidance) · ลดผลกระทบ (Mitigation)",
+      "ระบุกรอบระยะสั้น-กลาง-ยาว + หน่วยงานรับผิดชอบ + แผนติดตาม SEA"
+    ],
+    "inputs": [
+      "ข้อมูลฐาน ตัวชี้วัด BAU ทางเลือกการพัฒนา และข้อคิดเห็นจากเวทีมีส่วนร่วม",
+      "ข้อมูลสำหรับประเมินทางเลือก ผลกระทบ และมาตรการเพื่อความยั่งยืน",
+      "ระบุกรอบระยะสั้น-กลาง-ยาว + หน่วยงานรับผิดชอบ + แผนติดตาม SEA"
+    ],
+    "outputs": [
+      "รายงานประเมินสิ่งแวดล้อมระดับยุทธศาสตร์ฉบับวิชาการ",
+      "รายงาน SEA ฉบับประชาชน",
+      "ผลวิเคราะห์ทางเลือกและมาตรการเพื่อความยั่งยืนที่ใช้บูรณาการเข้าสู่แผนแม่บท"
+    ],
+    "toolsUsed": [
+      "Multi-Criteria Analysis"
+    ],
+    "reports": [
+      "Interim Report"
+    ],
+    "domains": [
+      "ด้านที่ 3 น้ำท่วมและอุทกภัย",
+      "ด้านที่ 4 ระบบนิเวศทรัพยากรน้ำ"
+    ],
+    "meetings": [
+      "ประชุมกลุ่มย่อย ครั้งที่ 3"
+    ],
+    "sources": [
+      "คู่มือ SEA กระบวนการ 10 หน้า 17; มาตรการความยั่งยืนจากแบบ 2"
+    ],
+    "academicNotes": [
+      "มาตรการสมัยใหม่ เช่น NbS, EbA, BCG หรือ Digital ต้องผูกกับปัญหาพื้นที่และตัวชี้วัดที่ตรวจสอบได้"
+    ]
+  },
+  "s13": {
+    "icon": "🔍",
+    "title": "พิจารณาทางเลือกการพัฒนา",
+    "subtitle": "SEA — ระดับวิธีดำเนินงาน",
+    "color": "#2d6e3e",
+    "type": "SEA",
+    "desc": "พิจารณาทางเลือกการพัฒนาในระดับวิธีดำเนินงาน (Operational Level)",
+    "tasks": [
+      "กำหนดทางเลือกระดับปฏิบัติ",
+      "ประเมินความเป็นไปได้",
+      "วิเคราะห์ต้นทุน-ผลประโยชน์",
+      "สรุปทางเลือกที่เหมาะสม"
+    ],
+    "note": "",
+    "linkedActivities": [
+      "9. พัฒนาทางเลือกและประเมินทางเลือก",
+      "15. จัดทำแผนงาน 3 ระยะ + โครงการสำคัญ",
+      "16. วิเคราะห์ความคุ้มค่าเศรษฐศาสตร์"
+    ],
+    "details": [
+      "BAU + ทางเลือก ≥2 แบบ — ประเมินผลทางตรง / อ้อม / สะสม / วงกว้าง",
+      "ทางเลือกอื่นต้องไม่เป็นแบบบวกเสริม (Add-up) ผู้เชี่ยวชาญ+ประชาชนร่วมประเมิน",
+      "ระยะ 1: 66–70 · ระยะ 2: 71–75 · ระยะ 3: 76–80 + ONE PAGE ทุกโครงการ",
+      "ใช้เกณฑ์จัดลำดับร่วมกับคณะกรรมการลุ่มน้ำในประชุมกลุ่มย่อยครั้งที่ 3",
+      "CEA รายกลุ่มแผนงาน + EIRR (สศช.) โครงการกลาง-ใหญ่",
+      "กรอบงบประมาณและผลประโยชน์ 3 ระยะ แยกตามด้านแผนแม่บท"
+    ],
+    "inputs": [
+      "ข้อมูลฐาน ตัวชี้วัด BAU ทางเลือกการพัฒนา และข้อคิดเห็นจากเวทีมีส่วนร่วม",
+      "ข้อมูลสำหรับประเมินทางเลือก ผลกระทบ และมาตรการเพื่อความยั่งยืน",
+      "ทางเลือกอื่นต้องไม่เป็นแบบบวกเสริม (Add-up) ผู้เชี่ยวชาญ+ประชาชนร่วมประเมิน",
+      "ทางเลือกที่เหมาะสม มาตรการเพื่อความยั่งยืน แผนงานโครงการ และข้อมูล GIS/เศรษฐศาสตร์",
+      "ข้อมูลสำหรับจัดทำแผนแม่บท รายงานฉบับสมบูรณ์ และข้อเสนอเชิงนโยบาย",
+      "ใช้เกณฑ์จัดลำดับร่วมกับคณะกรรมการลุ่มน้ำในประชุมกลุ่มย่อยครั้งที่ 3",
+      "กรอบงบประมาณและผลประโยชน์ 3 ระยะ แยกตามด้านแผนแม่บท"
+    ],
+    "outputs": [
+      "รายงานประเมินสิ่งแวดล้อมระดับยุทธศาสตร์ฉบับวิชาการ",
+      "รายงาน SEA ฉบับประชาชน",
+      "ผลวิเคราะห์ทางเลือกและมาตรการเพื่อความยั่งยืนที่ใช้บูรณาการเข้าสู่แผนแม่บท",
+      "แผนแม่บท 5 ด้าน",
+      "แผนงาน/โครงการ 3 ระยะ",
+      "ผลประเมินเศรษฐศาสตร์และเศรษฐศาสตร์สิ่งแวดล้อม",
+      "ข้อเสนอแนะเชิงนโยบาย การขับเคลื่อน ความเสี่ยง และการติดตามประเมินผล"
+    ],
+    "toolsUsed": [
+      "Scenario Analysis",
+      "Multi-Criteria Analysis",
+      "CEA / EIRR"
+    ],
+    "reports": [
+      "Interim Report",
+      "Progress Report 2",
+      "Draft Final Report"
+    ],
+    "domains": [
+      "ด้านที่ 2 น้ำภาคการผลิต",
+      "ด้านที่ 3 น้ำท่วมและอุทกภัย",
+      "ด้านที่ 4 ระบบนิเวศทรัพยากรน้ำ",
+      "ด้านที่ 1 น้ำอุปโภคบริโภค",
+      "ด้านที่ 5 การบริหารจัดการ"
+    ],
+    "meetings": [
+      "ประชุมกลุ่มย่อย ครั้งที่ 1",
+      "ประชุมกลุ่มย่อย ครั้งที่ 2",
+      "นำเสนอต่อคณะกรรมการลุ่มน้ำ",
+      "ประชุมกลุ่มย่อย ครั้งที่ 3",
+      "mFinal"
+    ],
+    "sources": [
+      "คู่มือ SEA กระบวนการ 9 หน้า 17; BAU/ทางเลือกและ MCA จากแบบ 2",
+      "คู่มือ SEA กระบวนการ 15 หน้า 18; แผนแม่บทน้ำ หน้า 99-107",
+      "คู่มือ SEA กระบวนการ 16 หน้า 18; แผนแม่บทน้ำ หน้า 55"
+    ],
+    "academicNotes": [
+      "มาตรการสมัยใหม่ เช่น NbS, EbA, BCG หรือ Digital ต้องผูกกับปัญหาพื้นที่และตัวชี้วัดที่ตรวจสอบได้"
+    ]
+  },
+  "p1": {
+    "icon": "📑",
+    "title": "ทบทวนแผนแม่บทการบริหารจัดการน้ำ 20 ปี",
+    "subtitle": "แผนแม่บท — ขั้นตอนที่ 1",
+    "color": "#7b4f1e",
+    "type": "แผนแม่บท",
+    "desc": "ทบทวนแผนแม่บทการบริหารจัดการน้ำ 20 ปี แผนหลักการบริหารจัดการ และแผนปฏิบัติลุ่มน้ำท่าจีน",
+    "tasks": [
+      "ทบทวนแผนแม่บทน้ำ 20 ปี (ปรับปรุงช่วงที่ 1 พ.ศ. 2566-2580)",
+      "ทบทวนแผนหลักการบริหารจัดการ",
+      "รวบรวมแผนปฏิบัติลุ่มน้ำ",
+      "ระบุช่องว่างการดำเนินงาน"
+    ],
+    "note": "",
+    "linkedActivities": [
+      "1. ทบทวนรายละเอียดแผนและแผนงาน",
+      "12. รวบรวมผลดำเนินงาน 2566–2568"
+    ],
+    "details": [
+      "เชื่อมโยงแผนแนวตั้ง-แนวนอน ระดับนานาชาติ → ประเทศ → จังหวัด → ตำบล รวมแผนงานข้ามพรมแดน",
+      "ทบทวนยุทธศาสตร์ชาติ แผนพัฒนาฯ ฉบับที่ 13 แผนแม่บทน้ำ 20 ปี และ SDGs จัดทำ Gap Analysis เพื่อเป็นจุดตั้งต้นของ Scoping",
+      "เป้าหมาย 3 ระยะ · ผลสัมฤทธิ์ · ตัวชี้วัด + แนวทางติดตามประเมินผล",
+      "เพื่อระบุ Performance Gap เป็นจุดตั้งต้นของแผนระยะถัดไป"
+    ],
+    "inputs": [
+      "แผน ยุทธศาสตร์ กฎหมาย ข้อมูลพื้นฐาน และข้อห่วงกังวลของผู้มีส่วนได้เสีย",
+      "ข้อมูลสำหรับกำหนดขอบเขต ประเด็นยุทธศาสตร์ วิสัยทัศน์ และตัวชี้วัด",
+      "ทบทวนยุทธศาสตร์ชาติ แผนพัฒนาฯ ฉบับที่ 13 แผนแม่บทน้ำ 20 ปี และ SDGs จัดทำ Gap Analysis เพื่อเป็นจุดตั้งต้นของ Scoping",
+      "ทางเลือกที่เหมาะสม มาตรการเพื่อความยั่งยืน แผนงานโครงการ และข้อมูล GIS/เศรษฐศาสตร์",
+      "ข้อมูลสำหรับจัดทำแผนแม่บท รายงานฉบับสมบูรณ์ และข้อเสนอเชิงนโยบาย",
+      "เพื่อระบุ Performance Gap เป็นจุดตั้งต้นของแผนระยะถัดไป"
+    ],
+    "outputs": [
+      "รายงานประเมินสิ่งแวดล้อมระดับยุทธศาสตร์ฉบับวิชาการ",
+      "รายงาน SEA ฉบับประชาชน",
+      "ผลวิเคราะห์ทางเลือกและมาตรการเพื่อความยั่งยืนที่ใช้บูรณาการเข้าสู่แผนแม่บท",
+      "แผนแม่บท 5 ด้าน",
+      "แผนงาน/โครงการ 3 ระยะ",
+      "ผลประเมินเศรษฐศาสตร์และเศรษฐศาสตร์สิ่งแวดล้อม",
+      "ข้อเสนอแนะเชิงนโยบาย การขับเคลื่อน ความเสี่ยง และการติดตามประเมินผล"
+    ],
+    "toolsUsed": [
+      "Policy Review Matrix",
+      "Strategic Indicators"
+    ],
+    "reports": [
+      "Inception Report",
+      "Progress Report 1",
+      "Progress Report 2",
+      "Draft Final Report"
+    ],
+    "domains": [
+      "ด้านที่ 1 น้ำอุปโภคบริโภค",
+      "ด้านที่ 2 น้ำภาคการผลิต",
+      "ด้านที่ 5 การบริหารจัดการ"
+    ],
+    "meetings": [
+      "ประชุมปฐมนิเทศ",
+      "ประชุมกลุ่มย่อย ครั้งที่ 1"
+    ],
+    "sources": [
+      "คู่มือ SEA กระบวนการ 1 หน้า 8-10; แผนแม่บทน้ำ หน้า 98; รายละเอียดจากแบบ 2",
+      "คู่มือ SEA กระบวนการ 12; รายละเอียดประกอบจากแบบ 2 และเอกสาร TC_Ch ที่อ้างใน popup"
+    ],
+    "academicNotes": []
+  },
+  "p2": {
+    "icon": "⚖️",
+    "title": "ทบทวนระเบียบ / กฎหมาย",
+    "subtitle": "แผนแม่บท — กฎหมาย",
+    "color": "#7b4f1e",
+    "type": "แผนแม่บท",
+    "desc": "ทบทวนระเบียบและกฎหมายที่เกี่ยวข้อง เช่น พ.ร.บ. ทรัพยากรน้ำแห่งชาติ ระเบียบสำนักนายกรัฐมนตรี",
+    "tasks": [
+      "ทบทวน พ.ร.บ. ทรัพยากรน้ำแห่งชาติ",
+      "ทบทวนระเบียบสำนักนายกรัฐมนตรี",
+      "ศึกษากฎหมายที่เกี่ยวข้อง",
+      "วิเคราะห์ผลผูกพันทางกฎหมาย"
+    ],
+    "note": "",
+    "linkedActivities": [
+      "1. ทบทวนรายละเอียดแผนและแผนงาน",
+      "7. แนวทางเพิ่มขีดความสามารถองค์กรน้ำ",
+      "17. ข้อเสนอแนะเชิงนโยบาย"
+    ],
+    "details": [
+      "เชื่อมโยงแผนแนวตั้ง-แนวนอน ระดับนานาชาติ → ประเทศ → จังหวัด → ตำบล รวมแผนงานข้ามพรมแดน",
+      "ทบทวนยุทธศาสตร์ชาติ แผนพัฒนาฯ ฉบับที่ 13 แผนแม่บทน้ำ 20 ปี และ SDGs จัดทำ Gap Analysis เพื่อเป็นจุดตั้งต้นของ Scoping",
+      "คณะกรรมการลุ่มน้ำ · WUA · JMC · กลุ่มผู้ใช้น้ำ — อ้างอิง พ.ร.บ.ทรัพยากรน้ำ 2561",
+      "วิเคราะห์รูปแบบองค์กรที่เหมาะสม + แผนพัฒนาประสิทธิภาพ + บทบาทหน้าที่",
+      "Risk Register + แนวทางติดตามประเมินผล + วิเคราะห์ผลสัมฤทธิ์/ผลกระทบ",
+      "ใช้ในการบริหารความเสี่ยงและสนับสนุนการตัดสินใจของคณะกรรมการ"
+    ],
+    "inputs": [
+      "แผน ยุทธศาสตร์ กฎหมาย ข้อมูลพื้นฐาน และข้อห่วงกังวลของผู้มีส่วนได้เสีย",
+      "ข้อมูลสำหรับกำหนดขอบเขต ประเด็นยุทธศาสตร์ วิสัยทัศน์ และตัวชี้วัด",
+      "ทบทวนยุทธศาสตร์ชาติ แผนพัฒนาฯ ฉบับที่ 13 แผนแม่บทน้ำ 20 ปี และ SDGs จัดทำ Gap Analysis เพื่อเป็นจุดตั้งต้นของ Scoping",
+      "วิเคราะห์รูปแบบองค์กรที่เหมาะสม + แผนพัฒนาประสิทธิภาพ + บทบาทหน้าที่",
+      "ทางเลือกที่เหมาะสม มาตรการเพื่อความยั่งยืน แผนงานโครงการ และข้อมูล GIS/เศรษฐศาสตร์",
+      "ข้อมูลสำหรับจัดทำแผนแม่บท รายงานฉบับสมบูรณ์ และข้อเสนอเชิงนโยบาย",
+      "ใช้ในการบริหารความเสี่ยงและสนับสนุนการตัดสินใจของคณะกรรมการ"
+    ],
+    "outputs": [
+      "รายงานประเมินสิ่งแวดล้อมระดับยุทธศาสตร์ฉบับวิชาการ",
+      "รายงาน SEA ฉบับประชาชน",
+      "ผลวิเคราะห์ทางเลือกและมาตรการเพื่อความยั่งยืนที่ใช้บูรณาการเข้าสู่แผนแม่บท",
+      "แผนแม่บท 5 ด้าน",
+      "แผนงาน/โครงการ 3 ระยะ",
+      "ผลประเมินเศรษฐศาสตร์และเศรษฐศาสตร์สิ่งแวดล้อม",
+      "ข้อเสนอแนะเชิงนโยบาย การขับเคลื่อน ความเสี่ยง และการติดตามประเมินผล"
+    ],
+    "toolsUsed": [
+      "Policy Review Matrix",
+      "Stakeholder Analysis",
+      "Multi-Criteria Analysis"
+    ],
+    "reports": [
+      "Inception Report",
+      "Progress Report 1",
+      "Draft Final Report",
+      "Final Report"
+    ],
+    "domains": [
+      "ด้านที่ 1 น้ำอุปโภคบริโภค",
+      "ด้านที่ 2 น้ำภาคการผลิต",
+      "ด้านที่ 5 การบริหารจัดการ",
+      "ด้านที่ 3 น้ำท่วมและอุทกภัย",
+      "ด้านที่ 4 ระบบนิเวศทรัพยากรน้ำ"
+    ],
+    "meetings": [
+      "ประชุมปฐมนิเทศ",
+      "ประชุมกลุ่มย่อย ครั้งที่ 1",
+      "นำเสนอต่อคณะกรรมการลุ่มน้ำ",
+      "ประชุมกลุ่มย่อย ครั้งที่ 3",
+      "mFinal"
+    ],
+    "sources": [
+      "คู่มือ SEA กระบวนการ 1 หน้า 8-10; แผนแม่บทน้ำ หน้า 98; รายละเอียดจากแบบ 2",
+      "คู่มือ SEA กระบวนการ 7; รายละเอียดประกอบจากแบบ 2 และเอกสาร TC_Ch ที่อ้างใน popup",
+      "คู่มือ SEA กระบวนการ 17 หน้า 18-19; แผนแม่บทน้ำ หน้า 98-107"
+    ],
+    "academicNotes": []
+  },
+  "p3": {
+    "icon": "🎯",
+    "title": "วิเคราะห์วัตถุประสงค์ เป้าหมาย ทิศทางการพัฒนา",
+    "subtitle": "แผนแม่บท — การประชุมเริ่มต้น",
+    "color": "#7b4f1e",
+    "type": "แผนแม่บท",
+    "desc": "วิเคราะห์วัตถุประสงค์ เป้าหมาย ทิศทางการพัฒนาของพื้นที่ลุ่มน้ำ พร้อมจัดการประชุมเริ่มต้นการศึกษา 1 ครั้ง",
+    "tasks": [
+      "จัดเตรียมข้อมูลการประชุม",
+      "นำเสนอกรอบแนวคิด",
+      "รับฟังข้อเสนอแนะ",
+      "สรุปผลการประชุม"
+    ],
+    "note": "",
+    "linkedActivities": [
+      "11. กำหนดวัตถุประสงค์และวิสัยทัศน์ลุ่มน้ำ",
+      "19. ประชาสัมพันธ์และการมีส่วนร่วม"
+    ],
+    "details": [
+      "สอดคล้อง IWRM และผล SEA ขั้นตอน 9–10 ครอบคลุม 4 มิติ",
+      "เชื่อมโยงเศรษฐกิจ/สังคม/สิ่งแวดล้อม/วิศวกรรม กำหนดร่วมกับคณะกรรมการลุ่มน้ำ",
+      "Media Trip 2 ครั้ง · VDO 2 เรื่อง · แบบสอบถามความพึงพอใจ",
+      "ส่งมอบเป็นผลผลิตที่ 4 — สื่อประชาสัมพันธ์"
+    ],
+    "inputs": [
+      "ทางเลือกที่เหมาะสม มาตรการเพื่อความยั่งยืน แผนงานโครงการ และข้อมูล GIS/เศรษฐศาสตร์",
+      "ข้อมูลสำหรับจัดทำแผนแม่บท รายงานฉบับสมบูรณ์ และข้อเสนอเชิงนโยบาย",
+      "เชื่อมโยงเศรษฐกิจ/สังคม/สิ่งแวดล้อม/วิศวกรรม กำหนดร่วมกับคณะกรรมการลุ่มน้ำ",
+      "ส่งมอบเป็นผลผลิตที่ 4 — สื่อประชาสัมพันธ์"
+    ],
+    "outputs": [
+      "แผนแม่บท 5 ด้าน",
+      "แผนงาน/โครงการ 3 ระยะ",
+      "ผลประเมินเศรษฐศาสตร์และเศรษฐศาสตร์สิ่งแวดล้อม",
+      "ข้อเสนอแนะเชิงนโยบาย การขับเคลื่อน ความเสี่ยง และการติดตามประเมินผล",
+      "แผ่นพับ ป้ายไวนิล Infographic จดหมายข่าว วีดิทัศน์ และเอกสารประกอบการประชุม",
+      "กิจกรรมสร้างการรับรู้ผ่านสื่อ 2 ครั้ง",
+      "แบบสอบถามและรายงานสรุปผลกิจกรรม"
+    ],
+    "toolsUsed": [
+      "Strategic Indicators",
+      "สื่อประชาสัมพันธ์"
+    ],
+    "reports": [
+      "Progress Report 2",
+      "Draft Final Report",
+      "Inception Report",
+      "Progress Report 1",
+      "Final Report"
+    ],
+    "domains": [
+      "ด้านที่ 5 การบริหารจัดการ"
+    ],
+    "meetings": [
+      "ประชุมปฐมนิเทศ",
+      "ประชุมกลุ่มย่อย ครั้งที่ 1",
+      "นำเสนอต่อคณะกรรมการลุ่มน้ำ",
+      "ประชุมกลุ่มย่อย ครั้งที่ 2",
+      "ประชุมกลุ่มย่อย ครั้งที่ 3",
+      "mFinal",
+      "ประชาสัมพันธ์และเผยแพร่ผล"
+    ],
+    "sources": [
+      "คู่มือ SEA กระบวนการ 11 หน้า 18; ต้องยืนยันหลังผลกระบวนการ 9-10",
+      "คู่มือ SEA กระบวนการ 19 หน้า 68, 70-73; รายละเอียดเวทีจากแบบ 2"
+    ],
+    "academicNotes": [
+      "ร่างวิสัยทัศน์หรือเป้าหมายตั้งต้นทำได้ แต่การยืนยันต้องอาศัยผลทางเลือกและมาตรการจากกระบวนการ 9-10"
+    ]
+  },
+  "p4": {
+    "icon": "🌟",
+    "title": "กำหนดวิสัยทัศน์ของแผนแม่บทฯ",
+    "subtitle": "แผนแม่บท — วิสัยทัศน์",
+    "color": "#7b4f1e",
+    "type": "แผนแม่บท",
+    "desc": "กำหนดวิสัยทัศน์ของแผนแม่บทการบริหารจัดการทรัพยากรน้ำในเขตลุ่มน้ำท่าจีน",
+    "tasks": [
+      "ร่างวิสัยทัศน์",
+      "ปรึกษาผู้มีส่วนได้ส่วนเสีย",
+      "ทบทวนและปรับปรุง",
+      "ประกาศวิสัยทัศน์"
+    ],
+    "note": "",
+    "linkedActivities": [
+      "11. กำหนดวัตถุประสงค์และวิสัยทัศน์ลุ่มน้ำ"
+    ],
+    "details": [
+      "สอดคล้อง IWRM และผล SEA ขั้นตอน 9–10 ครอบคลุม 4 มิติ",
+      "เชื่อมโยงเศรษฐกิจ/สังคม/สิ่งแวดล้อม/วิศวกรรม กำหนดร่วมกับคณะกรรมการลุ่มน้ำ"
+    ],
+    "inputs": [
+      "ทางเลือกที่เหมาะสม มาตรการเพื่อความยั่งยืน แผนงานโครงการ และข้อมูล GIS/เศรษฐศาสตร์",
+      "ข้อมูลสำหรับจัดทำแผนแม่บท รายงานฉบับสมบูรณ์ และข้อเสนอเชิงนโยบาย",
+      "เชื่อมโยงเศรษฐกิจ/สังคม/สิ่งแวดล้อม/วิศวกรรม กำหนดร่วมกับคณะกรรมการลุ่มน้ำ"
+    ],
+    "outputs": [
+      "แผนแม่บท 5 ด้าน",
+      "แผนงาน/โครงการ 3 ระยะ",
+      "ผลประเมินเศรษฐศาสตร์และเศรษฐศาสตร์สิ่งแวดล้อม",
+      "ข้อเสนอแนะเชิงนโยบาย การขับเคลื่อน ความเสี่ยง และการติดตามประเมินผล"
+    ],
+    "toolsUsed": [
+      "Strategic Indicators"
+    ],
+    "reports": [
+      "Progress Report 2",
+      "Draft Final Report"
+    ],
+    "domains": [
+      "ด้านที่ 5 การบริหารจัดการ"
+    ],
+    "meetings": [
+      "ประชุมปฐมนิเทศ",
+      "ประชุมกลุ่มย่อย ครั้งที่ 1",
+      "นำเสนอต่อคณะกรรมการลุ่มน้ำ"
+    ],
+    "sources": [
+      "คู่มือ SEA กระบวนการ 11 หน้า 18; ต้องยืนยันหลังผลกระบวนการ 9-10"
+    ],
+    "academicNotes": [
+      "ร่างวิสัยทัศน์หรือเป้าหมายตั้งต้นทำได้ แต่การยืนยันต้องอาศัยผลทางเลือกและมาตรการจากกระบวนการ 9-10"
+    ]
+  },
+  "p5": {
+    "icon": "🏗️",
+    "title": "กำหนดประเด็นสำคัญ ประเด็นยุทธศาสตร์",
+    "subtitle": "แผนแม่บท — ยุทธศาสตร์",
+    "color": "#7b4f1e",
+    "type": "แผนแม่บท",
+    "desc": "กำหนดประเด็นสำคัญในการตัดสินใจ และประเด็นยุทธศาสตร์ของแผนแม่บทการบริหารจัดการน้ำ",
+    "tasks": [
+      "ระบุประเด็นสำคัญ",
+      "กำหนดยุทธศาสตร์หลัก",
+      "จัดลำดับความสำคัญ",
+      "จัดทำกรอบยุทธศาสตร์"
+    ],
+    "note": "",
+    "linkedActivities": [
+      "8. วิเคราะห์ประเด็นยุทธศาสตร์และเป้าหมาย",
+      "11. กำหนดวัตถุประสงค์และวิสัยทัศน์ลุ่มน้ำ"
+    ],
+    "details": [
+      "Strategic Indicators (เศรษฐกิจ/สังคม/สิ่งแวดล้อม) + Baseline Assessment ปี 2568",
+      "ครอบคลุมผลกระทบข้ามลุ่มน้ำและข้ามพรมแดน เป็นจุดเข้าสู่การกำหนดวัตถุประสงค์-วิสัยทัศน์",
+      "สอดคล้อง IWRM และผล SEA ขั้นตอน 9–10 ครอบคลุม 4 มิติ",
+      "เชื่อมโยงเศรษฐกิจ/สังคม/สิ่งแวดล้อม/วิศวกรรม กำหนดร่วมกับคณะกรรมการลุ่มน้ำ"
+    ],
+    "inputs": [
+      "แผน ยุทธศาสตร์ กฎหมาย ข้อมูลพื้นฐาน และข้อห่วงกังวลของผู้มีส่วนได้เสีย",
+      "ข้อมูลสำหรับกำหนดขอบเขต ประเด็นยุทธศาสตร์ วิสัยทัศน์ และตัวชี้วัด",
+      "ครอบคลุมผลกระทบข้ามลุ่มน้ำและข้ามพรมแดน เป็นจุดเข้าสู่การกำหนดวัตถุประสงค์-วิสัยทัศน์",
+      "ทางเลือกที่เหมาะสม มาตรการเพื่อความยั่งยืน แผนงานโครงการ และข้อมูล GIS/เศรษฐศาสตร์",
+      "ข้อมูลสำหรับจัดทำแผนแม่บท รายงานฉบับสมบูรณ์ และข้อเสนอเชิงนโยบาย",
+      "เชื่อมโยงเศรษฐกิจ/สังคม/สิ่งแวดล้อม/วิศวกรรม กำหนดร่วมกับคณะกรรมการลุ่มน้ำ"
+    ],
+    "outputs": [
+      "รายงานประเมินสิ่งแวดล้อมระดับยุทธศาสตร์ฉบับวิชาการ",
+      "รายงาน SEA ฉบับประชาชน",
+      "ผลวิเคราะห์ทางเลือกและมาตรการเพื่อความยั่งยืนที่ใช้บูรณาการเข้าสู่แผนแม่บท",
+      "แผนแม่บท 5 ด้าน",
+      "แผนงาน/โครงการ 3 ระยะ",
+      "ผลประเมินเศรษฐศาสตร์และเศรษฐศาสตร์สิ่งแวดล้อม",
+      "ข้อเสนอแนะเชิงนโยบาย การขับเคลื่อน ความเสี่ยง และการติดตามประเมินผล"
+    ],
+    "toolsUsed": [
+      "Strategic Indicators"
+    ],
+    "reports": [
+      "Progress Report 1",
+      "Progress Report 2",
+      "Draft Final Report"
+    ],
+    "domains": [
+      "ด้านที่ 1 น้ำอุปโภคบริโภค",
+      "ด้านที่ 2 น้ำภาคการผลิต",
+      "ด้านที่ 4 ระบบนิเวศทรัพยากรน้ำ",
+      "ด้านที่ 5 การบริหารจัดการ"
+    ],
+    "meetings": [
+      "ประชุมกลุ่มย่อย ครั้งที่ 1",
+      "ประชุมปฐมนิเทศ",
+      "นำเสนอต่อคณะกรรมการลุ่มน้ำ"
+    ],
+    "sources": [
+      "คู่มือ SEA กระบวนการ 8 หน้า 16-17; Baseline และตัวชี้วัดจากแบบ 2",
+      "คู่มือ SEA กระบวนการ 11 หน้า 18; ต้องยืนยันหลังผลกระบวนการ 9-10"
+    ],
+    "academicNotes": [
+      "ร่างวิสัยทัศน์หรือเป้าหมายตั้งต้นทำได้ แต่การยืนยันต้องอาศัยผลทางเลือกและมาตรการจากกระบวนการ 9-10"
+    ]
+  },
+  "p6": {
+    "icon": "📏",
+    "title": "กำหนดเป้าประสงค์ ตัวชี้วัดของแผนแม่บท",
+    "subtitle": "แผนแม่บท — KPI",
+    "color": "#7b4f1e",
+    "type": "แผนแม่บท",
+    "desc": "กำหนดเป้าประสงค์และตัวชี้วัดความสำเร็จของแผนแม่บทการบริหารจัดการทรัพยากรน้ำ",
+    "tasks": [
+      "กำหนดเป้าประสงค์แต่ละด้าน",
+      "พัฒนาตัวชี้วัด (KPI)",
+      "กำหนดค่าเป้าหมาย",
+      "จัดทำระบบติดตาม"
+    ],
+    "note": "",
+    "linkedActivities": [
+      "8. วิเคราะห์ประเด็นยุทธศาสตร์และเป้าหมาย",
+      "11. กำหนดวัตถุประสงค์และวิสัยทัศน์ลุ่มน้ำ",
+      "17. ข้อเสนอแนะเชิงนโยบาย"
+    ],
+    "details": [
+      "Strategic Indicators (เศรษฐกิจ/สังคม/สิ่งแวดล้อม) + Baseline Assessment ปี 2568",
+      "ครอบคลุมผลกระทบข้ามลุ่มน้ำและข้ามพรมแดน เป็นจุดเข้าสู่การกำหนดวัตถุประสงค์-วิสัยทัศน์",
+      "สอดคล้อง IWRM และผล SEA ขั้นตอน 9–10 ครอบคลุม 4 มิติ",
+      "เชื่อมโยงเศรษฐกิจ/สังคม/สิ่งแวดล้อม/วิศวกรรม กำหนดร่วมกับคณะกรรมการลุ่มน้ำ",
+      "Risk Register + แนวทางติดตามประเมินผล + วิเคราะห์ผลสัมฤทธิ์/ผลกระทบ",
+      "ใช้ในการบริหารความเสี่ยงและสนับสนุนการตัดสินใจของคณะกรรมการ"
+    ],
+    "inputs": [
+      "แผน ยุทธศาสตร์ กฎหมาย ข้อมูลพื้นฐาน และข้อห่วงกังวลของผู้มีส่วนได้เสีย",
+      "ข้อมูลสำหรับกำหนดขอบเขต ประเด็นยุทธศาสตร์ วิสัยทัศน์ และตัวชี้วัด",
+      "ครอบคลุมผลกระทบข้ามลุ่มน้ำและข้ามพรมแดน เป็นจุดเข้าสู่การกำหนดวัตถุประสงค์-วิสัยทัศน์",
+      "ทางเลือกที่เหมาะสม มาตรการเพื่อความยั่งยืน แผนงานโครงการ และข้อมูล GIS/เศรษฐศาสตร์",
+      "ข้อมูลสำหรับจัดทำแผนแม่บท รายงานฉบับสมบูรณ์ และข้อเสนอเชิงนโยบาย",
+      "เชื่อมโยงเศรษฐกิจ/สังคม/สิ่งแวดล้อม/วิศวกรรม กำหนดร่วมกับคณะกรรมการลุ่มน้ำ",
+      "ใช้ในการบริหารความเสี่ยงและสนับสนุนการตัดสินใจของคณะกรรมการ"
+    ],
+    "outputs": [
+      "รายงานประเมินสิ่งแวดล้อมระดับยุทธศาสตร์ฉบับวิชาการ",
+      "รายงาน SEA ฉบับประชาชน",
+      "ผลวิเคราะห์ทางเลือกและมาตรการเพื่อความยั่งยืนที่ใช้บูรณาการเข้าสู่แผนแม่บท",
+      "แผนแม่บท 5 ด้าน",
+      "แผนงาน/โครงการ 3 ระยะ",
+      "ผลประเมินเศรษฐศาสตร์และเศรษฐศาสตร์สิ่งแวดล้อม",
+      "ข้อเสนอแนะเชิงนโยบาย การขับเคลื่อน ความเสี่ยง และการติดตามประเมินผล"
+    ],
+    "toolsUsed": [
+      "Strategic Indicators",
+      "Multi-Criteria Analysis"
+    ],
+    "reports": [
+      "Progress Report 1",
+      "Progress Report 2",
+      "Draft Final Report",
+      "Final Report"
+    ],
+    "domains": [
+      "ด้านที่ 1 น้ำอุปโภคบริโภค",
+      "ด้านที่ 2 น้ำภาคการผลิต",
+      "ด้านที่ 4 ระบบนิเวศทรัพยากรน้ำ",
+      "ด้านที่ 5 การบริหารจัดการ",
+      "ด้านที่ 3 น้ำท่วมและอุทกภัย"
+    ],
+    "meetings": [
+      "ประชุมกลุ่มย่อย ครั้งที่ 1",
+      "ประชุมปฐมนิเทศ",
+      "นำเสนอต่อคณะกรรมการลุ่มน้ำ",
+      "ประชุมกลุ่มย่อย ครั้งที่ 3",
+      "mFinal"
+    ],
+    "sources": [
+      "คู่มือ SEA กระบวนการ 8 หน้า 16-17; Baseline และตัวชี้วัดจากแบบ 2",
+      "คู่มือ SEA กระบวนการ 11 หน้า 18; ต้องยืนยันหลังผลกระบวนการ 9-10",
+      "คู่มือ SEA กระบวนการ 17 หน้า 18-19; แผนแม่บทน้ำ หน้า 98-107"
+    ],
+    "academicNotes": [
+      "ร่างวิสัยทัศน์หรือเป้าหมายตั้งต้นทำได้ แต่การยืนยันต้องอาศัยผลทางเลือกและมาตรการจากกระบวนการ 9-10"
+    ]
+  },
+  "p7": {
+    "icon": "💧",
+    "title": "กำหนดทิศทางการพัฒนาตามหลักการ IWRM",
+    "subtitle": "แผนแม่บท — IWRM",
+    "color": "#7b4f1e",
+    "type": "แผนแม่บท",
+    "desc": "กำหนดทิศทางการพัฒนาพื้นที่ลุ่มน้ำตามหลักการบริหารจัดการน้ำแบบบูรณาการ (IWRM)",
+    "tasks": [
+      "วิเคราะห์หลักการ IWRM",
+      "กำหนดทิศทางตามกรอบ 5 ด้าน",
+      "เชื่อมโยงกับแผนแม่บทน้ำ 20 ปี",
+      "จัดทำแผนปฏิบัติการ"
+    ],
+    "note": "",
+    "linkedActivities": [
+      "11. กำหนดวัตถุประสงค์และวิสัยทัศน์ลุ่มน้ำ",
+      "14. จัดทำแผนแม่บท 5 ด้าน"
+    ],
+    "details": [
+      "สอดคล้อง IWRM และผล SEA ขั้นตอน 9–10 ครอบคลุม 4 มิติ",
+      "เชื่อมโยงเศรษฐกิจ/สังคม/สิ่งแวดล้อม/วิศวกรรม กำหนดร่วมกับคณะกรรมการลุ่มน้ำ",
+      "น้ำอุปโภคบริโภค · ความมั่นคงน้ำการผลิต · อุทกภัย · นิเวศ · บริหารจัดการ",
+      "แต่ละด้านมี Target Area เฉพาะ + แผนที่ GIS + เชื่อมทางเลือก SEA"
+    ],
+    "inputs": [
+      "ทางเลือกที่เหมาะสม มาตรการเพื่อความยั่งยืน แผนงานโครงการ และข้อมูล GIS/เศรษฐศาสตร์",
+      "ข้อมูลสำหรับจัดทำแผนแม่บท รายงานฉบับสมบูรณ์ และข้อเสนอเชิงนโยบาย",
+      "เชื่อมโยงเศรษฐกิจ/สังคม/สิ่งแวดล้อม/วิศวกรรม กำหนดร่วมกับคณะกรรมการลุ่มน้ำ",
+      "แต่ละด้านมี Target Area เฉพาะ + แผนที่ GIS + เชื่อมทางเลือก SEA"
+    ],
+    "outputs": [
+      "แผนแม่บท 5 ด้าน",
+      "แผนงาน/โครงการ 3 ระยะ",
+      "ผลประเมินเศรษฐศาสตร์และเศรษฐศาสตร์สิ่งแวดล้อม",
+      "ข้อเสนอแนะเชิงนโยบาย การขับเคลื่อน ความเสี่ยง และการติดตามประเมินผล"
+    ],
+    "toolsUsed": [
+      "Strategic Indicators",
+      "GIS Mapping"
+    ],
+    "reports": [
+      "Progress Report 2",
+      "Draft Final Report"
+    ],
+    "domains": [
+      "ด้านที่ 5 การบริหารจัดการ",
+      "ด้านที่ 1 น้ำอุปโภคบริโภค",
+      "ด้านที่ 2 น้ำภาคการผลิต",
+      "ด้านที่ 3 น้ำท่วมและอุทกภัย",
+      "ด้านที่ 4 ระบบนิเวศทรัพยากรน้ำ"
+    ],
+    "meetings": [
+      "ประชุมปฐมนิเทศ",
+      "ประชุมกลุ่มย่อย ครั้งที่ 1",
+      "นำเสนอต่อคณะกรรมการลุ่มน้ำ",
+      "ประชุมกลุ่มย่อย ครั้งที่ 2",
+      "mFinal"
+    ],
+    "sources": [
+      "คู่มือ SEA กระบวนการ 11 หน้า 18; ต้องยืนยันหลังผลกระบวนการ 9-10",
+      "คู่มือ SEA กระบวนการ 14 หน้า 18; แผนแม่บทน้ำ หน้า 98"
+    ],
+    "academicNotes": [
+      "ร่างวิสัยทัศน์หรือเป้าหมายตั้งต้นทำได้ แต่การยืนยันต้องอาศัยผลทางเลือกและมาตรการจากกระบวนการ 9-10"
+    ]
+  },
+  "p8": {
+    "icon": "📋",
+    "title": "กำหนดยุทธศาสตร์ แผนงาน โครงการ",
+    "subtitle": "แผนแม่บท — 5 แผนงาน",
+    "color": "#7b4f1e",
+    "type": "แผนแม่บท",
+    "desc": "กำหนดยุทธศาสตร์ แผนงาน และโครงการครอบคลุม 5 ด้านสำคัญของการบริหารจัดการน้ำในลุ่มน้ำท่าจีน",
+    "tasks": [
+      "ด้านที่ 1: น้ำอุปโภคบริโภค",
+      "ด้านที่ 2: น้ำภาคการผลิต",
+      "ด้านที่ 3: น้ำท่วมและภัยแล้ง",
+      "ด้านที่ 4: นิเวศทรัพยากรน้ำ",
+      "ด้านที่ 5: บริหารความเสี่ยง"
+    ],
+    "note": "",
+    "linkedActivities": [
+      "14. จัดทำแผนแม่บท 5 ด้าน",
+      "15. จัดทำแผนงาน 3 ระยะ + โครงการสำคัญ",
+      "16. วิเคราะห์ความคุ้มค่าเศรษฐศาสตร์",
+      "17. ข้อเสนอแนะเชิงนโยบาย"
+    ],
+    "details": [
+      "น้ำอุปโภคบริโภค · ความมั่นคงน้ำการผลิต · อุทกภัย · นิเวศ · บริหารจัดการ",
+      "แต่ละด้านมี Target Area เฉพาะ + แผนที่ GIS + เชื่อมทางเลือก SEA",
+      "ระยะ 1: 66–70 · ระยะ 2: 71–75 · ระยะ 3: 76–80 + ONE PAGE ทุกโครงการ",
+      "ใช้เกณฑ์จัดลำดับร่วมกับคณะกรรมการลุ่มน้ำในประชุมกลุ่มย่อยครั้งที่ 3",
+      "CEA รายกลุ่มแผนงาน + EIRR (สศช.) โครงการกลาง-ใหญ่",
+      "กรอบงบประมาณและผลประโยชน์ 3 ระยะ แยกตามด้านแผนแม่บท",
+      "Risk Register + แนวทางติดตามประเมินผล + วิเคราะห์ผลสัมฤทธิ์/ผลกระทบ",
+      "ใช้ในการบริหารความเสี่ยงและสนับสนุนการตัดสินใจของคณะกรรมการ"
+    ],
+    "inputs": [
+      "ทางเลือกที่เหมาะสม มาตรการเพื่อความยั่งยืน แผนงานโครงการ และข้อมูล GIS/เศรษฐศาสตร์",
+      "ข้อมูลสำหรับจัดทำแผนแม่บท รายงานฉบับสมบูรณ์ และข้อเสนอเชิงนโยบาย",
+      "แต่ละด้านมี Target Area เฉพาะ + แผนที่ GIS + เชื่อมทางเลือก SEA",
+      "ใช้เกณฑ์จัดลำดับร่วมกับคณะกรรมการลุ่มน้ำในประชุมกลุ่มย่อยครั้งที่ 3",
+      "กรอบงบประมาณและผลประโยชน์ 3 ระยะ แยกตามด้านแผนแม่บท",
+      "ใช้ในการบริหารความเสี่ยงและสนับสนุนการตัดสินใจของคณะกรรมการ"
+    ],
+    "outputs": [
+      "แผนแม่บท 5 ด้าน",
+      "แผนงาน/โครงการ 3 ระยะ",
+      "ผลประเมินเศรษฐศาสตร์และเศรษฐศาสตร์สิ่งแวดล้อม",
+      "ข้อเสนอแนะเชิงนโยบาย การขับเคลื่อน ความเสี่ยง และการติดตามประเมินผล",
+      "รายงานประเมินสิ่งแวดล้อมระดับยุทธศาสตร์ฉบับวิชาการ",
+      "รายงาน SEA ฉบับประชาชน",
+      "ผลวิเคราะห์ทางเลือกและมาตรการเพื่อความยั่งยืนที่ใช้บูรณาการเข้าสู่แผนแม่บท"
+    ],
+    "toolsUsed": [
+      "GIS Mapping",
+      "CEA / EIRR",
+      "Multi-Criteria Analysis"
+    ],
+    "reports": [
+      "Progress Report 2",
+      "Draft Final Report",
+      "Final Report"
+    ],
+    "domains": [
+      "ด้านที่ 1 น้ำอุปโภคบริโภค",
+      "ด้านที่ 2 น้ำภาคการผลิต",
+      "ด้านที่ 3 น้ำท่วมและอุทกภัย",
+      "ด้านที่ 4 ระบบนิเวศทรัพยากรน้ำ",
+      "ด้านที่ 5 การบริหารจัดการ"
+    ],
+    "meetings": [
+      "ประชุมกลุ่มย่อย ครั้งที่ 2",
+      "นำเสนอต่อคณะกรรมการลุ่มน้ำ",
+      "mFinal",
+      "ประชุมกลุ่มย่อย ครั้งที่ 3"
+    ],
+    "sources": [
+      "คู่มือ SEA กระบวนการ 14 หน้า 18; แผนแม่บทน้ำ หน้า 98",
+      "คู่มือ SEA กระบวนการ 15 หน้า 18; แผนแม่บทน้ำ หน้า 99-107",
+      "คู่มือ SEA กระบวนการ 16 หน้า 18; แผนแม่บทน้ำ หน้า 55",
+      "คู่มือ SEA กระบวนการ 17 หน้า 18-19; แผนแม่บทน้ำ หน้า 98-107"
+    ],
+    "academicNotes": [
+      "แผนงาน/โครงการควรมีพื้นที่เป้าหมาย หน่วยงานรับผิดชอบ งบประมาณ ตัวชี้วัด และช่องทางเสนอแผน",
+      "มาตรการสมัยใหม่ เช่น NbS, EbA, BCG หรือ Digital ต้องผูกกับปัญหาพื้นที่และตัวชี้วัดที่ตรวจสอบได้"
+    ]
+  },
+  "t1": {
+    "icon": "🔬",
+    "title": "Cause Chain Analysis / Root Cause Analysis Checklist",
+    "subtitle": "เครื่องมือการศึกษา",
+    "color": "#1a5276",
+    "type": "เครื่องมือ",
+    "desc": "เครื่องมือวิเคราะห์ห่วงโซ่สาเหตุและการระบุสาเหตุหลักของปัญหาในลุ่มน้ำ",
+    "tasks": [
+      "พัฒนา Cause Chain Diagram",
+      "จัดทำ Root Cause Checklist",
+      "ทดสอบกับข้อมูลจริง",
+      "ปรับปรุงเครื่องมือ"
+    ],
+    "note": "",
+    "toolDetails": [
+      "ค้นหาสาเหตุเชิงระบบของปัญหาทรัพยากรน้ำ ไม่หยุดเพียงอาการของปัญหา",
+      "ใช้แยกแรงขับเคลื่อน สาเหตุ ช่องว่าง และผลกระทบ เพื่อกำหนดประเด็นยุทธศาสตร์"
+    ],
+    "toolOutputs": [
+      "Cause Chain / Root Cause Map"
+    ],
+    "sources": [
+      "TC_Ch01.docx: แนวทางการศึกษา ข้อ 5",
+      "TC_Ch03.docx: ตารางที่ 1 แถวข้อมูลพื้นฐานและสภาพปัญหา"
+    ],
+    "academicNotes": []
+  },
+  "t2": {
+    "icon": "🕸️",
+    "title": "Network Analysis / System Thinking",
+    "subtitle": "เครื่องมือการศึกษา",
+    "color": "#1a5276",
+    "type": "เครื่องมือ",
+    "desc": "การวิเคราะห์เครือข่ายและการคิดเชิงระบบเพื่อทำความเข้าใจความสัมพันธ์ระหว่างองค์ประกอบในลุ่มน้ำ",
+    "tasks": [
+      "สร้าง Network Diagram",
+      "วิเคราะห์ Feedback Loops",
+      "ระบุ Leverage Points",
+      "จัดทำรายงาน"
+    ],
+    "note": "",
+    "toolDetails": [
+      "อธิบายความเชื่อมโยงระหว่างสาเหตุ ปัญหา ผู้มีส่วนได้เสีย และผลกระทบในระบบลุ่มน้ำ",
+      "ใช้จัดลำดับความสำคัญของปัจจัยและความสัมพันธ์ก่อนพัฒนาทางเลือก"
+    ],
+    "toolOutputs": [
+      "Network Map / System Linkage Diagram"
+    ],
+    "sources": [
+      "TC_Ch05.docx: รูปที่ 5.5-1 ความเชื่อมโยงกระบวนการศึกษา",
+      "V1.jpg: แผนภาพเครื่องมือ/กลไกการศึกษา"
+    ],
+    "academicNotes": []
+  },
+  "t3": {
+    "icon": "🗺️",
+    "title": "Trend Analysis GIS",
+    "subtitle": "เครื่องมือการศึกษา",
+    "color": "#1a5276",
+    "type": "เครื่องมือ",
+    "desc": "การวิเคราะห์แนวโน้มเชิงพื้นที่โดยใช้ระบบสารสนเทศภูมิศาสตร์ (GIS)",
+    "tasks": [
+      "รวบรวมข้อมูล Spatial",
+      "วิเคราะห์การเปลี่ยนแปลงพื้นที่",
+      "สร้างแผนที่แนวโน้ม",
+      "จัดทำรายงาน GIS"
+    ],
+    "note": "",
+    "toolDetails": [
+      "วิเคราะห์แนวโน้มอดีต-ปัจจุบัน-อนาคตของข้อมูลพื้นที่และทรัพยากรน้ำ",
+      "ใช้สร้างฐานข้อมูลและแนวโน้มสำหรับ Baseline Assessment และ BAU",
+      "วิเคราะห์และแสดงผลข้อมูลเชิงพื้นที่ของปัญหา ศักยภาพ โครงการ และพื้นที่เป้าหมาย",
+      "ใช้เชื่อมข้อมูลวิชาการกับแผนที่และการตัดสินใจเชิงพื้นที่"
+    ],
+    "toolOutputs": [
+      "Trend Summary, GIS Layer, Baseline Outlook",
+      "GIS Maps / Target Area Layers"
+    ],
+    "sources": [
+      "TC_Ch03.docx: ตารางที่ 1 แถว T1R006-T1R007",
+      "TC_Ch03.docx: หัวข้อ 3.4 ฐานข้อมูล GIS",
+      "TC_Ch05.docx: หัวข้อพื้นที่เป้าหมายและ GIS"
+    ],
+    "academicNotes": []
+  },
+  "t4": {
+    "icon": "📝",
+    "title": "Questionnaires / Survey",
+    "subtitle": "เครื่องมือการศึกษา",
+    "color": "#1a5276",
+    "type": "เครื่องมือ",
+    "desc": "การเก็บข้อมูลภาคสนามผ่านแบบสอบถามและการสำรวจความคิดเห็นผู้มีส่วนได้ส่วนเสีย",
+    "tasks": [
+      "ออกแบบแบบสอบถาม",
+      "กำหนดกลุ่มตัวอย่าง",
+      "ดำเนินการสำรวจ",
+      "วิเคราะห์ผลและสรุป"
+    ],
+    "note": "",
+    "toolDetails": [
+      "เก็บข้อมูลปฐมภูมิจากประชาชนและกลุ่มเป้าหมายในพื้นที่",
+      "ใช้สะท้อนผลกระทบ ความต้องการ และข้อห่วงกังวลจากพื้นที่จริง"
+    ],
+    "toolOutputs": [
+      "Questionnaire Dataset / Stakeholder Feedback"
+    ],
+    "sources": [
+      "TC_Ch05.docx: หัวข้อวิธีการประชุมและแบบสอบถาม",
+      "TC_Ch06.docx: เอกสารส่งมอบข้อมูลปฐมภูมิ"
+    ],
+    "academicNotes": []
+  },
+  "t5": {
+    "icon": "🔮",
+    "title": "Scenario Analysis",
+    "subtitle": "เครื่องมือการศึกษา",
+    "color": "#1a5276",
+    "type": "เครื่องมือ",
+    "desc": "การวิเคราะห์สถานการณ์จำลองในอนาคตเพื่อประเมินผลกระทบของทางเลือกการพัฒนาต่าง ๆ",
+    "tasks": [
+      "กำหนด Baseline Scenario",
+      "พัฒนา Alternative Scenarios",
+      "รัน Scenario Analysis",
+      "สรุปผลและข้อเสนอแนะ"
+    ],
+    "note": "",
+    "toolDetails": [
+      "สร้างและตรวจสอบทางเลือกการพัฒนาระดับยุทธศาสตร์ที่ไม่ใช่เพียงการบวกโครงการเพิ่ม",
+      "ใช้เปรียบเทียบ BAU กับทางเลือกต่าง ๆ ภายใต้วิสัยทัศน์และตัวชี้วัด"
+    ],
+    "toolOutputs": [
+      "BAU and Development Alternatives"
+    ],
+    "sources": [
+      "TC_Ch03.docx: ตารางที่ 1 แถว T1R016-T1R019"
+    ],
+    "academicNotes": []
+  },
+  "t6": {
+    "icon": "💻",
+    "title": "Modelling",
+    "subtitle": "เครื่องมือการศึกษา",
+    "color": "#1a5276",
+    "type": "เครื่องมือ",
+    "desc": "การสร้างแบบจำลองทางคณิตศาสตร์และอุทกวิทยาเพื่อจำลองสถานการณ์น้ำในลุ่มน้ำ",
+    "tasks": [
+      "คัดเลือกแบบจำลองที่เหมาะสม",
+      "เตรียมข้อมูล Input",
+      "ปรับเทียบแบบจำลอง",
+      "ประมวลผลและวิเคราะห์"
+    ],
+    "note": "",
+    "toolDetails": [
+      "ประเมินสมดุลน้ำ ความต้องการใช้น้ำ น้ำต้นทุน และผลจากภูมิอากาศ",
+      "ใช้ระบุศักยภาพ ข้อจำกัด และช่องว่างการจัดการน้ำ",
+      "จำลองพฤติกรรมการไหล ระดับน้ำ ความเร็ว และพื้นที่น้ำท่วมในระบบลำน้ำ",
+      "ใช้ตรวจสอบผลของสภาพปัจจุบัน ภูมิอากาศ และแผนงานระยะต่าง ๆ ต่ออุทกภัยและพื้นที่ท้ายน้ำ"
+    ],
+    "toolOutputs": [
+      "Water Balance / Demand-Supply Gap",
+      "Flood Depth, Flood Extent, Flow Simulation Maps"
+    ],
+    "sources": [
+      "TC_Ch01.docx: แนวทางการศึกษา ข้อ 3",
+      "TC_Ch03.docx: หัวข้อ 3.2.1",
+      "TC_Ch01.docx: แนวทางการศึกษา ข้อ 4",
+      "TC_Ch03.docx: หัวข้อ 3.2.1.4 HEC-HMS/HEC-RAS/HEC-ResSIM"
+    ],
+    "academicNotes": []
+  },
+  "t7": {
+    "icon": "⚠️",
+    "title": "การศึกษาระบบคาดการณ์เตือนภัย",
+    "subtitle": "เครื่องมือการศึกษา",
+    "color": "#1a5276",
+    "type": "เครื่องมือ",
+    "desc": "การศึกษาและวิเคราะห์ระบบคาดการณ์เตือนภัยน้ำท่วมและภัยแล้งในลุ่มน้ำท่าจีน",
+    "tasks": [
+      "สำรวจระบบเตือนภัยที่มีอยู่",
+      "ประเมินประสิทธิภาพ",
+      "ระบุช่องว่าง",
+      "เสนอแผนพัฒนา"
+    ],
+    "note": "",
+    "toolDetails": [
+      "วิเคราะห์แนวโน้มอดีต-ปัจจุบัน-อนาคตของข้อมูลพื้นที่และทรัพยากรน้ำ",
+      "ใช้สร้างฐานข้อมูลและแนวโน้มสำหรับ Baseline Assessment และ BAU",
+      "รวบรวม ปรับปรุง วิเคราะห์ และจัดเก็บข้อมูล GIS ทั้งหมดของโครงการให้เป็นมาตรฐานเดียวกัน",
+      "ใช้เป็นฐานข้อมูลกลางสำหรับสืบค้น วิเคราะห์ และส่งมอบตาม TOR"
+    ],
+    "toolOutputs": [
+      "Trend Summary, GIS Layer, Baseline Outlook",
+      "GIS Database, Data Dictionary, Information System"
+    ],
+    "sources": [
+      "TC_Ch03.docx: ตารางที่ 1 แถว T1R006-T1R007",
+      "TC_Ch01.docx: ข้อจัดทำฐานข้อมูล GIS",
+      "TC_Ch03.docx: หัวข้อ 3.4 ฐานข้อมูล GIS",
+      "TC_Ch06.docx: เอกสารส่งมอบอื่น ๆ"
+    ],
+    "academicNotes": []
+  },
+  "ind1": {
+    "icon": "💰",
+    "title": "ตัวชี้วัดด้านเศรษฐกิจ",
+    "subtitle": "SEA — Economic Indicators",
+    "color": "#0e6655",
+    "type": "ตัวชี้วัด",
+    "desc": "ตัวชี้วัดที่ใช้ประเมินผลกระทบและศักยภาพด้านเศรษฐกิจในลุ่มน้ำท่าจีน",
+    "tasks": [
+      "มูลค่าผลผลิตทางการเกษตร",
+      "รายได้ของประชาชน",
+      "ต้นทุนการผลิต",
+      "มูลค่าความเสียหายจากอุทกภัย"
+    ],
+    "note": "",
+    "inputs": [
+      "มูลค่าผลผลิต เกษตร อุตสาหกรรม บริการ ต้นทุนและความเสียหาย"
+    ],
+    "outputs": [
+      "ตัวชี้วัดประสิทธิภาพทางเศรษฐกิจและผลประโยชน์ของแผนงาน"
+    ],
+    "sources": [
+      "คู่มือ SEA หน้า 16-17; แผนแม่บทน้ำ หน้า 57, 99"
+    ],
+    "academicNotes": []
+  },
+  "ind2": {
+    "icon": "👨‍👩‍👧‍👦",
+    "title": "ตัวชี้วัดด้านสังคม",
+    "subtitle": "SEA — Social Indicators",
+    "color": "#0e6655",
+    "type": "ตัวชี้วัด",
+    "desc": "ตัวชี้วัดที่ใช้ประเมินผลกระทบและสภาพแวดล้อมทางสังคมในลุ่มน้ำ",
+    "tasks": [
+      "จำนวนครัวเรือนเข้าถึงน้ำสะอาด",
+      "ชุมชนที่ได้รับผลกระทบจากภัยแล้ง",
+      "ระดับการมีส่วนร่วมของประชาชน",
+      "ดัชนีคุณภาพชีวิต"
+    ],
+    "note": "",
+    "inputs": [
+      "จำนวนครัวเรือน ผู้ใช้น้ำ กลุ่มเปราะบาง สุขภาพน้ำ และความเสียหายจากภัยน้ำ"
+    ],
+    "outputs": [
+      "ตัวชี้วัดผลกระทบทางสังคมและการเข้าถึงน้ำอย่างเป็นธรรม"
+    ],
+    "sources": [
+      "คู่มือ SEA กระบวนการ 13; คู่มือ SEA หน้า 16-17"
+    ],
+    "academicNotes": []
+  },
+  "ind3": {
+    "icon": "🌿",
+    "title": "ตัวชี้วัดด้านสิ่งแวดล้อม",
+    "subtitle": "SEA — Environmental Indicators",
+    "color": "#0e6655",
+    "type": "ตัวชี้วัด",
+    "desc": "ตัวชี้วัดที่ใช้ประเมินสถานภาพและผลกระทบต่อสิ่งแวดล้อมในลุ่มน้ำ",
+    "tasks": [
+      "คุณภาพน้ำในลุ่มน้ำ",
+      "ปริมาณน้ำผิวดินและน้ำใต้ดิน",
+      "พื้นที่ป่าและพื้นที่สีเขียว",
+      "ความหลากหลายทางชีวภาพ"
+    ],
+    "note": "",
+    "inputs": [
+      "คุณภาพน้ำ ป่าต้นน้ำ แหล่งน้ำธรรมชาติ น้ำเสีย การชะล้างพังทลาย และข้อมูลนิเวศ"
+    ],
+    "outputs": [
+      "ตัวชี้วัดระบบนิเวศทรัพยากรน้ำและมาตรการฟื้นฟู"
+    ],
+    "sources": [
+      "คู่มือ SEA หน้า 11, 15-17; แผนแม่บทน้ำ หน้า 57, 100"
+    ],
+    "academicNotes": []
+  },
+  "alt1": {
+    "icon": "➡️",
+    "title": "ทางเลือกไม่ดำเนินการ (BAU)",
+    "subtitle": "SEA — Business As Usual",
+    "color": "#f39c12",
+    "type": "ทางเลือก",
+    "desc": "การประเมินสถานการณ์หากดำเนินการตามแนวทางเดิมโดยไม่มีการเปลี่ยนแปลง (Business As Usual)",
+    "tasks": [
+      "วิเคราะห์แนวโน้ม BAU",
+      "ประเมินผลกระทบ",
+      "เปรียบเทียบกับทางเลือกอื่น",
+      "จัดทำรายงาน"
+    ],
+    "note": "",
+    "inputs": [
+      "ข้อมูลฐานและแนวโน้มอดีต-ปัจจุบัน-อนาคต",
+      "ตัวชี้วัดเศรษฐกิจ สังคม สิ่งแวดล้อม"
+    ],
+    "outputs": [
+      "ฉากทัศน์ BAU ใช้เป็นฐานเปรียบเทียบทางเลือก"
+    ],
+    "sources": [
+      "คู่มือ SEA กระบวนการ 9 หน้า 17"
+    ],
+    "academicNotes": []
+  },
+  "alt2": {
+    "icon": "🔀",
+    "title": "ทางเลือกต่าง ๆ",
+    "subtitle": "SEA — Alternative Options",
+    "color": "#f39c12",
+    "type": "ทางเลือก",
+    "desc": "การพัฒนาและวิเคราะห์ทางเลือกการพัฒนาที่หลากหลายนอกเหนือจาก BAU",
+    "tasks": [
+      "พัฒนาทางเลือกอย่างน้อย 3 ทางเลือก",
+      "ประเมินผลกระทบแต่ละทางเลือก",
+      "เปรียบเทียบข้อดีข้อเสีย",
+      "นำเสนอต่อผู้มีส่วนได้ส่วนเสีย"
+    ],
+    "note": "",
+    "inputs": [
+      "เป้าหมาย ตัวชี้วัด ผลแบบจำลอง และข้อเสนอจากเวที"
+    ],
+    "outputs": [
+      "ชุดทางเลือกที่ไม่ใช่การบวกโครงการเพิ่ม พร้อมผลเปรียบเทียบและทางเลือกเหมาะสม"
+    ],
+    "sources": [
+      "คู่มือ SEA กระบวนการ 9 หน้า 17; TC_Ch05"
+    ],
+    "academicNotes": []
+  },
+  "out1": {
+    "icon": "📦",
+    "title": "ผลผลิต 1: รายงานการศึกษา SEA",
+    "subtitle": "Output หลัก",
+    "color": "#d35400",
+    "type": "ผลผลิต",
+    "desc": "รายงานการประเมินสิ่งแวดล้อมระดับยุทธศาสตร์ (SEA) สำหรับลุ่มน้ำท่าจีน เป็นผลผลิตหลักของวัตถุประสงค์ที่ 1",
+    "tasks": [
+      "รายงานหลัก SEA",
+      "สรุปผู้บริหาร (Executive Summary)",
+      "ภาคผนวกข้อมูล",
+      "แผนที่และ GIS"
+    ],
+    "note": "",
+    "details": [
+      "แสดงข้อมูลฐาน ประเด็นยุทธศาสตร์ BAU ทางเลือก การประเมินผลกระทบ มาตรการ และการมีส่วนร่วม",
+      "รายงาน SEA ลุ่มน้ำท่าจีน ครอบคลุมประเด็นยุทธศาสตร์ ทางเลือกที่เหมาะสม ผลกระทบ มาตรการเพื่อความยั่งยืน และการติดตามประเมินผล"
+    ],
+    "outputs": [
+      "รายงานประเมินสิ่งแวดล้อมระดับยุทธศาสตร์ฉบับวิชาการ",
+      "รายงาน SEA ฉบับประชาชน",
+      "ผลวิเคราะห์ทางเลือกและมาตรการเพื่อความยั่งยืนที่ใช้บูรณาการเข้าสู่แผนแม่บท",
+      "รายงาน SEA"
+    ],
+    "linkedActivities": [
+      "1. ทบทวนรายละเอียดแผนและแผนงาน",
+      "2. ทบทวนและปรับปรุงข้อมูลพื้นฐาน",
+      "5. วิเคราะห์สภาพปัญหา",
+      "8. วิเคราะห์ประเด็นยุทธศาสตร์และเป้าหมาย",
+      "9. พัฒนาทางเลือกและประเมินทางเลือก",
+      "10. กำหนดมาตรการเพื่อความยั่งยืน",
+      "17. ข้อเสนอแนะเชิงนโยบาย",
+      "19. ประชาสัมพันธ์และการมีส่วนร่วม"
+    ],
+    "sources": [
+      "คู่มือ SEA หน้า 40-41",
+      "TC_Ch03.docx: ตารางที่ 1 แถวจัดทำรายงาน SEA",
+      "TC_Ch01.docx: บทที่ 1 เหตุผลและความจำเป็นในการทำ SEA"
+    ],
+    "academicNotes": []
+  },
+  "out2": {
+    "icon": "📦",
+    "title": "ผลผลิต 2: รายงานแผนแม่บท",
+    "subtitle": "Output หลัก",
+    "color": "#d35400",
+    "type": "ผลผลิต",
+    "desc": "รายงานแผนแม่บทการบริหารจัดการทรัพยากรน้ำในเขตลุ่มน้ำท่าจีน เป็นผลผลิตหลักของวัตถุประสงค์ที่ 2",
+    "tasks": [
+      "รายงานแผนแม่บทฉบับสมบูรณ์",
+      "แผนปฏิบัติการตามกรอบ 5 ด้าน",
+      "ตารางโครงการและงบประมาณ",
+      "คู่มือการติดตามประเมินผล"
+    ],
+    "note": "",
+    "details": [
+      "แผนแม่บทลุ่มน้ำท่าจีนที่เชื่อมแผนแม่บทน้ำ 20 ปี พ.ร.บ.ทรัพยากรน้ำ และผล SEA เข้ากับกรอบ 5 ด้าน",
+      "แผนงาน โครงการสำคัญ หน่วยงาน งบประมาณ ระยะเวลา เกณฑ์จัดลำดับ และช่องทางเสนอแผน",
+      "รายงานแผนแม่บทการบริหารทรัพยากรน้ำในเขตลุ่มน้ำท่าจีน ปรับปรุงช่วงที่ 1 พ.ศ. 2566-2580"
+    ],
+    "outputs": [
+      "แผนแม่บท 5 ด้าน",
+      "แผนงาน/โครงการ 3 ระยะ",
+      "ผลประเมินเศรษฐศาสตร์และเศรษฐศาสตร์สิ่งแวดล้อม",
+      "ข้อเสนอแนะเชิงนโยบาย การขับเคลื่อน ความเสี่ยง และการติดตามประเมินผล",
+      "รายงานแผนแม่บทลุ่มน้ำ",
+      "รายงานแผนปฏิบัติการทรัพยากรน้ำระยะ 5 ปี"
+    ],
+    "linkedActivities": [
+      "11. กำหนดวัตถุประสงค์และวิสัยทัศน์ลุ่มน้ำ",
+      "12. รวบรวมผลดำเนินงาน 2566–2568",
+      "14. จัดทำแผนแม่บท 5 ด้าน",
+      "15. จัดทำแผนงาน 3 ระยะ + โครงการสำคัญ",
+      "17. ข้อเสนอแนะเชิงนโยบาย",
+      "16. วิเคราะห์ความคุ้มค่าเศรษฐศาสตร์",
+      "18. จัดทำฐานข้อมูล GIS"
+    ],
+    "sources": [
+      "คู่มือ SEA หน้า 42; แผนแม่บทน้ำ หน้า 98",
+      "คู่มือ SEA หน้า 36-37; แผนแม่บทน้ำ หน้า 105-107",
+      "TC_Ch01.docx: บทที่ 1 วัตถุประสงค์และแผนงาน 3 ระยะ",
+      "TC_Ch03.docx: ตารางที่ 1 แถวการจัดทำแผนแม่บทลุ่มน้ำ"
+    ],
+    "academicNotes": [
+      "แผนงาน/โครงการควรมีพื้นที่เป้าหมาย หน่วยงานรับผิดชอบ งบประมาณ ตัวชี้วัด และช่องทางเสนอแผน"
+    ]
+  },
+  "out3": {
+    "icon": "🗺️",
+    "title": "ผลผลิต 3: ฐานข้อมูล GIS",
+    "subtitle": "Output สนับสนุน",
+    "color": "#d35400",
+    "type": "ผลผลิต",
+    "desc": "ฐานข้อมูลระบบสารสนเทศภูมิศาสตร์สำหรับลุ่มน้ำท่าจีน",
+    "tasks": [
+      "ฐานข้อมูลเชิงพื้นที่",
+      "แผนที่เฉพาะเรื่อง",
+      "ระบบจัดการฐานข้อมูล",
+      "คู่มือการใช้งาน"
+    ],
+    "note": "",
+    "details": [
+      "ผลผลิตประกอบสำหรับวิเคราะห์ ติดตาม และเชื่อมกับระบบข้อมูลน้ำ",
+      "ฐานข้อมูลระบบสารสนเทศภูมิศาสตร์ของโครงการตามมาตรฐาน WGS 1984"
+    ],
+    "outputs": [
+      "ชั้นข้อมูลพื้นที่ ปัญหาน้ำ โครงการ แผนงาน สถานีเตือนภัย และข้อมูลสนับสนุน",
+      "Data Dictionary และบัญชีรายการข้อมูล",
+      "ระบบค้นหาข้อมูลตามพื้นที่ หน่วยงาน หรือปี พ.ศ.",
+      "ฐานข้อมูล GIS / Data Dictionary / Metadata"
+    ],
+    "linkedActivities": [
+      "18. จัดทำฐานข้อมูล GIS"
+    ],
+    "sources": [
+      "คู่มือ SEA กระบวนการ 18",
+      "TC_Ch01.docx: บทที่ 1 ข้อจัดทำฐานข้อมูล GIS",
+      "TC_Ch03.docx: หัวข้อ 3.4 ฐานข้อมูล GIS",
+      "TC_Ch06.docx: เอกสารส่งมอบอื่น ๆ"
+    ],
+    "academicNotes": []
+  },
+  "out4": {
+    "icon": "📢",
+    "title": "ผลผลิต 4: สื่อประชาสัมพันธ์",
+    "subtitle": "Output สนับสนุน",
+    "color": "#d35400",
+    "type": "ผลผลิต",
+    "desc": "สื่อประชาสัมพันธ์เพื่อเผยแพร่ผลการศึกษาและแผนแม่บทสู่สาธารณะ",
+    "tasks": [
+      "อินโฟกราฟิก",
+      "วิดีโอสรุป",
+      "เอกสารเผยแพร่",
+      "เว็บไซต์/สื่อออนไลน์"
+    ],
+    "note": "",
+    "details": [
+      "เอกสารเผยแพร่ สื่อ และสรุปผลประชุมที่ต้องบรรจุในรายงานการศึกษา",
+      "ชุดสื่อประชาสัมพันธ์และกิจกรรมสร้างการรับรู้ของโครงการ"
+    ],
+    "outputs": [
+      "แผ่นพับ ป้ายไวนิล Infographic จดหมายข่าว วีดิทัศน์ และเอกสารประกอบการประชุม",
+      "กิจกรรมสร้างการรับรู้ผ่านสื่อ 2 ครั้ง",
+      "แบบสอบถามและรายงานสรุปผลกิจกรรม",
+      "ชุดสื่อประชาสัมพันธ์และหลักฐานการมีส่วนร่วม"
+    ],
+    "linkedActivities": [
+      "19. ประชาสัมพันธ์และการมีส่วนร่วม"
+    ],
+    "sources": [
+      "คู่มือ SEA หน้า 68, 70-73",
+      "TC_Ch01.docx: บทที่ 1 ข้อการประชาสัมพันธ์",
+      "TC_Ch05.docx: ตารางที่ 5 แถวประชาสัมพันธ์และสร้างการรับรู้ผ่านสื่อ"
+    ],
+    "academicNotes": []
+  },
+  "m1": {
+    "icon": "🤝",
+    "title": "ประชุมกลุ่มย่อย ครั้งที่ 1",
+    "subtitle": "การมีส่วนร่วม",
+    "color": "#c0392b",
+    "type": "การประชุม",
+    "desc": "การประชุมกลุ่มย่อยครั้งที่ 1 เพื่อกำหนดผู้มีส่วนได้-ส่วนเสียและรับฟังความคิดเห็น",
+    "tasks": [
+      "จัดเตรียมเอกสาร",
+      "เชิญผู้มีส่วนได้ส่วนเสีย",
+      "ดำเนินการประชุม",
+      "สรุปผลและจัดทำรายงาน"
+    ],
+    "note": "",
+    "inputs": [
+      "ผลประชุมปฐมนิเทศ ข้อห่วงกังวล ปัญหา ความต้องการ และวิสัยทัศน์เบื้องต้น",
+      "ผลทบทวนข้อมูลพื้นฐาน สภาพปัญหา ศักยภาพพื้นที่ และแผนที่ลุ่มน้ำ"
+    ],
+    "outputs": [
+      "ข้อเสนอทางเลือกการพัฒนาจากข้อมูลวิชาการและข้อคิดเห็นพื้นที่",
+      "ชุดทางเลือกเบื้องต้นที่มีจุดเน้นแตกต่างกัน",
+      "ข้อเสนอเชิงพื้นที่ที่สะท้อนปัญหา ความต้องการ และศักยภาพของพื้นที่ย่อย"
+    ],
+    "method": [
+      "ประชุมเชิงปฏิบัติการ 6 เวที ไม่น้อยกว่า 60 คน/เวที",
+      "ใช้แผนที่ บัตรคำ แบบบันทึกข้อเสนอ และการสนทนากลุ่มย่อย"
+    ],
+    "linkedActivities": [
+      "2. ทบทวนและปรับปรุงข้อมูลพื้นฐาน",
+      "5. วิเคราะห์สภาพปัญหา",
+      "6. วิเคราะห์ระบบคาดการณ์เตือนภัย",
+      "7. แนวทางเพิ่มขีดความสามารถองค์กรน้ำ",
+      "8. วิเคราะห์ประเด็นยุทธศาสตร์และเป้าหมาย",
+      "9. พัฒนาทางเลือกและประเมินทางเลือก",
+      "11. กำหนดวัตถุประสงค์และวิสัยทัศน์ลุ่มน้ำ",
+      "12. รวบรวมผลดำเนินงาน 2566–2568",
+      "19. ประชาสัมพันธ์และการมีส่วนร่วม"
+    ],
+    "sources": [
+      "TC_Ch05.docx: หัวข้อ 2 การประชุมกลุ่มย่อย ครั้งที่ 1 และตารางที่ 5 แถว T5R005; TC_Ch06.docx: แผนการดำเนินงานช่วง 120 วันแรก"
+    ],
+    "academicNotes": []
+  },
+  "m2": {
+    "icon": "🤝",
+    "title": "ประชุมกลุ่มย่อย ครั้งที่ 2",
+    "subtitle": "การมีส่วนร่วม",
+    "color": "#c0392b",
+    "type": "การประชุม",
+    "desc": "การประชุมกลุ่มย่อยครั้งที่ 2 เพื่อนำเสนอและรับฟังความคิดเห็นต่อทิศทางการพัฒนา IWRM",
+    "tasks": [
+      "เตรียมเอกสารประชุม",
+      "นำเสนอทิศทาง IWRM",
+      "รับฟังและบันทึกความคิดเห็น",
+      "สรุปผล"
+    ],
+    "note": "",
+    "inputs": [
+      "ชุดทางเลือกจากการประชุมกลุ่มย่อยครั้งที่ 1 และผลวิเคราะห์ทางวิชาการ",
+      "เกณฑ์/ตัวชี้วัดสำหรับเปรียบเทียบข้อดี ข้อจำกัด ความเหมาะสม และความยั่งยืน"
+    ],
+    "outputs": [
+      "ผลประเมินทางเลือกเบื้องต้นจากผู้มีส่วนได้เสีย",
+      "ข้อคิดเห็นต่อจุดแข็ง จุดอ่อน ข้อจำกัด และเงื่อนไขความสำเร็จ",
+      "ทางเลือกที่มีศักยภาพสำหรับนำไปประเมินผลกระทบ"
+    ],
+    "method": [
+      "ประชุมเชิงปฏิบัติการ 6 เวที ไม่น้อยกว่า 60 คน/เวที",
+      "ใช้ตารางเปรียบเทียบทางเลือก MCA การให้คะแนน และการจัดลำดับความสำคัญ"
+    ],
+    "linkedActivities": [
+      "3. วิเคราะห์ศักยภาพปริมาณน้ำ",
+      "4. วิเคราะห์แบบจำลองอัตราการไหล",
+      "9. พัฒนาทางเลือกและประเมินทางเลือก",
+      "14. จัดทำแผนแม่บท 5 ด้าน",
+      "19. ประชาสัมพันธ์และการมีส่วนร่วม"
+    ],
+    "sources": [
+      "TC_Ch05.docx: หัวข้อ 3 การประชุมกลุ่มย่อย ครั้งที่ 2 และตารางที่ 5 แถว T5R006; TC_Ch06.docx: รายงานฉบับกลางภายใน 240 วัน"
+    ],
+    "academicNotes": []
+  },
+  "m3": {
+    "icon": "🤝",
+    "title": "ประชุมกลุ่มย่อย ครั้งที่ 3",
+    "subtitle": "การมีส่วนร่วม",
+    "color": "#c0392b",
+    "type": "การประชุม",
+    "desc": "การประชุมกลุ่มย่อยครั้งที่ 3 เพื่อนำเสนอยุทธศาสตร์ แผนงาน และโครงการ 5 ด้าน",
+    "tasks": [
+      "เตรียมร่างยุทธศาสตร์",
+      "นำเสนอแผนงานโครงการ",
+      "รับข้อเสนอแนะ",
+      "ปรับปรุงแผน"
+    ],
+    "note": "",
+    "inputs": [
+      "ทางเลือกที่ผ่านการประเมิน ผลกระทบที่คาดว่าจะเกิดขึ้น และประเด็นสำคัญที่ต้องพิจารณา",
+      "ข้อมูลเศรษฐกิจ สังคม สิ่งแวดล้อม และผลการรับฟังความคิดเห็นก่อนหน้า"
+    ],
+    "outputs": [
+      "ข้อคิดเห็นต่อผลกระทบเชิงบวก เชิงลบ สะสม และความเสี่ยง",
+      "ข้อเสนอด้านมาตรการส่งเสริม หลีกเลี่ยง ป้องกัน ลด/บรรเทา และติดตามประเมินผล",
+      "ข้อมูลประกอบการจัดทำมาตรการ แผนงาน โครงการ และร่างแผนแม่บท"
+    ],
+    "method": [
+      "ประชุมเชิงปฏิบัติการ 6 เวที ไม่น้อยกว่า 60 คน/เวที",
+      "ใช้ Impact Matrix, MCA และแบบฟอร์มระบุมาตรการ แบ่งกลุ่มย่อยตามประเด็น/พื้นที่"
+    ],
+    "linkedActivities": [
+      "9. พัฒนาทางเลือกและประเมินทางเลือก",
+      "10. กำหนดมาตรการเพื่อความยั่งยืน",
+      "13. สำรวจและเก็บข้อมูลเศรษฐกิจ-สังคม (ปฐมภูมิ)",
+      "15. จัดทำแผนงาน 3 ระยะ + โครงการสำคัญ",
+      "16. วิเคราะห์ความคุ้มค่าเศรษฐศาสตร์",
+      "17. ข้อเสนอแนะเชิงนโยบาย",
+      "19. ประชาสัมพันธ์และการมีส่วนร่วม"
+    ],
+    "sources": [
+      "TC_Ch05.docx: หัวข้อ 4 การประชุมกลุ่มย่อย ครั้งที่ 3 และตารางที่ 5 แถว T5R007; TC_Ch06.docx: แผนจัดทำร่างแผนแม่บทไม่เกิน 450 วัน"
+    ],
+    "academicNotes": []
+  },
+  "m4": {
+    "icon": "🏛️",
+    "title": "ประชุมปัจฉิมนิเทศ / นำเสนอร่างผลการศึกษา",
+    "subtitle": "Final Meeting — Day 480",
+    "color": "#c0392b",
+    "type": "การประชุม",
+    "desc": "การประชุมนำเสนอร่างผลการศึกษาเพื่อรับฟังความคิดเห็นและข้อเสนอแนะขั้นสุดท้ายก่อนจัดทำรายงานฉบับสมบูรณ์",
+    "tasks": [
+      "จัดเตรียมร่างรายงาน",
+      "เชิญหน่วยงานที่เกี่ยวข้อง",
+      "นำเสนอผลการศึกษา",
+      "รับฟังและปรับปรุง"
+    ],
+    "details": [
+      "ร่างรายงาน SEA ทางเลือกที่เหมาะสม ผลกระทบ และมาตรการเพื่อความยั่งยืน",
+      "ร่างแผนแม่บทและร่างแผนปฏิบัติการที่บูรณาการผล SEA และข้อคิดเห็นจากผู้มีส่วนได้เสีย"
+    ],
+    "inputs": [
+      "ร่างรายงาน SEA ทางเลือกที่เหมาะสม ผลกระทบ และมาตรการเพื่อความยั่งยืน",
+      "ร่างแผนแม่บทและร่างแผนปฏิบัติการที่บูรณาการผล SEA และข้อคิดเห็นจากผู้มีส่วนได้เสีย"
+    ],
+    "outputs": [
+      "ข้อเสนอแนะขั้นสุดท้ายต่อรายงาน SEA ร่างแผนแม่บท และร่างแผนปฏิบัติการ",
+      "ข้อมูลสำหรับปรับปรุงรายงานฉบับสมบูรณ์",
+      "ผลยืนยันการบูรณาการ SEA เข้าสู่แผนแม่บทและแผนปฏิบัติการ"
+    ],
+    "meetings": [
+      "ประชุมรับฟังความคิดเห็น 3 เวที ไม่น้อยกว่า 120 คน/เวที",
+      "นำเสนอผลการศึกษาและเปิดรับข้อเสนอแนะขั้นสุดท้าย"
+    ],
+    "method": [
+      "จัดเวทีรับฟังความคิดเห็นระดับลุ่มน้ำและพื้นที่ย่อย",
+      "บันทึกประเด็นข้อคิดเห็น ข้อห่วงกังวล และข้อเสนอแนะเพื่อปรับปรุงรายงานฉบับสมบูรณ์",
+      "ปิดประกาศหรือเผยแพร่สรุปผลการประชุมและแนวทางปรับปรุงตามข้อเสนอแนะ"
+    ],
+    "linkedActivities": [
+      "15. ประเมินผลกระทบจากทางเลือก",
+      "16. มาตรการเพื่อความยั่งยืน",
+      "17. จัดทำร่างรายงาน SEA",
+      "18. จัดทำรายงาน SEA ฉบับสมบูรณ์",
+      "19. ประชาสัมพันธ์และการมีส่วนร่วม"
+    ],
+    "note": "",
+    "academicNotes": [],
+    "sources": [
+      "TC_Ch05.docx: หัวข้อ 5 การประชุมปัจฉิมนิเทศ และตารางที่ 5 แถว T5R008",
+      "TC_Ch06.docx: ร่างรายงานฉบับสมบูรณ์ภายใน 480 วัน",
+      "คู่มือ SEA: การมีส่วนร่วม หน้า 68-73"
+    ]
+  },
+  "table1": {
+    "icon": "📅",
+    "title": "กำหนดแผนงาน / โครงการระยะต่าง ๆ",
+    "subtitle": "ตารางแผนงาน ปี 66-80",
+    "color": "#7b4f1e",
+    "type": "แผนแม่บท",
+    "desc": "ตารางกำหนดแผนงานและโครงการแยกตามช่วงเวลา ปี 2566-2570, 2571-2575, และ 2576-2580",
+    "tasks": [
+      "ระบุโครงการระยะที่ 1 (ปี 66-70)",
+      "ระบุโครงการระยะที่ 2 (ปี 71-75)",
+      "ระบุโครงการระยะที่ 3 (ปี 76-80)",
+      "กำหนดงบประมาณและหน่วยงาน"
+    ],
+    "note": "",
+    "linkedActivities": [
+      "12. รวบรวมผลดำเนินงาน 2566–2568",
+      "15. จัดทำแผนงาน 3 ระยะ + โครงการสำคัญ",
+      "16. วิเคราะห์ความคุ้มค่าเศรษฐศาสตร์"
+    ],
+    "details": [
+      "เป้าหมาย 3 ระยะ · ผลสัมฤทธิ์ · ตัวชี้วัด + แนวทางติดตามประเมินผล",
+      "เพื่อระบุ Performance Gap เป็นจุดตั้งต้นของแผนระยะถัดไป",
+      "ระยะ 1: 66–70 · ระยะ 2: 71–75 · ระยะ 3: 76–80 + ONE PAGE ทุกโครงการ",
+      "ใช้เกณฑ์จัดลำดับร่วมกับคณะกรรมการลุ่มน้ำในประชุมกลุ่มย่อยครั้งที่ 3",
+      "CEA รายกลุ่มแผนงาน + EIRR (สศช.) โครงการกลาง-ใหญ่",
+      "กรอบงบประมาณและผลประโยชน์ 3 ระยะ แยกตามด้านแผนแม่บท",
+      "แบ่งแผนงานเป็น 3 ระยะ ได้แก่ 2566-2570, 2571-2575 และ 2576-2580 พร้อมหน่วยงาน งบประมาณ และตัวชี้วัด"
+    ],
+    "inputs": [
+      "ทางเลือกที่เหมาะสม มาตรการเพื่อความยั่งยืน แผนงานโครงการ และข้อมูล GIS/เศรษฐศาสตร์",
+      "ข้อมูลสำหรับจัดทำแผนแม่บท รายงานฉบับสมบูรณ์ และข้อเสนอเชิงนโยบาย",
+      "เพื่อระบุ Performance Gap เป็นจุดตั้งต้นของแผนระยะถัดไป",
+      "ใช้เกณฑ์จัดลำดับร่วมกับคณะกรรมการลุ่มน้ำในประชุมกลุ่มย่อยครั้งที่ 3",
+      "กรอบงบประมาณและผลประโยชน์ 3 ระยะ แยกตามด้านแผนแม่บท"
+    ],
+    "outputs": [
+      "แผนแม่บท 5 ด้าน",
+      "แผนงาน/โครงการ 3 ระยะ",
+      "ผลประเมินเศรษฐศาสตร์และเศรษฐศาสตร์สิ่งแวดล้อม",
+      "ข้อเสนอแนะเชิงนโยบาย การขับเคลื่อน ความเสี่ยง และการติดตามประเมินผล",
+      "รายงานประเมินสิ่งแวดล้อมระดับยุทธศาสตร์ฉบับวิชาการ",
+      "รายงาน SEA ฉบับประชาชน",
+      "ผลวิเคราะห์ทางเลือกและมาตรการเพื่อความยั่งยืนที่ใช้บูรณาการเข้าสู่แผนแม่บท"
+    ],
+    "toolsUsed": [
+      "Strategic Indicators",
+      "CEA / EIRR"
+    ],
+    "reports": [
+      "Progress Report 2",
+      "Draft Final Report"
+    ],
+    "domains": [
+      "ด้านที่ 5 การบริหารจัดการ",
+      "ด้านที่ 1 น้ำอุปโภคบริโภค",
+      "ด้านที่ 2 น้ำภาคการผลิต",
+      "ด้านที่ 3 น้ำท่วมและอุทกภัย",
+      "ด้านที่ 4 ระบบนิเวศทรัพยากรน้ำ"
+    ],
+    "meetings": [
+      "ประชุมกลุ่มย่อย ครั้งที่ 1",
+      "ประชุมกลุ่มย่อย ครั้งที่ 3",
+      "นำเสนอต่อคณะกรรมการลุ่มน้ำ",
+      "mFinal"
+    ],
+    "sources": [
+      "คู่มือ SEA กระบวนการ 12; รายละเอียดประกอบจากแบบ 2 และเอกสาร TC_Ch ที่อ้างใน popup",
+      "คู่มือ SEA กระบวนการ 15 หน้า 18; แผนแม่บทน้ำ หน้า 99-107",
+      "คู่มือ SEA กระบวนการ 16 หน้า 18; แผนแม่บทน้ำ หน้า 55"
+    ],
+    "pathway": [
+      "คณะกรรมการลุ่มน้ำพิจารณาแผน: นำผล SEA ทางเลือก มาตรการ แผนแม่บท และแผนงานที่จัดลำดับแล้วเสนอคณะกรรมการลุ่มน้ำเพื่อให้ข้อคิดเห็นและความเห็นชอบ",
+      "จัดทำแผนงาน/โครงการแบบ Area Based, Function, Agenda: แปลงแผนแม่บทเป็นรายการโครงการที่มีพื้นที่เป้าหมาย หน่วยงาน งบประมาณ ตัวชี้วัด และเหตุผลเชิงยุทธศาสตร์",
+      "บันทึกและเชื่อมโยง Thai Water Plan: ใช้ฐานข้อมูล GIS, Data Dictionary และบัญชีโครงการเพื่อรองรับการสืบค้น ติดตาม และเสนอแผนผ่านระบบที่เกี่ยวข้อง",
+      "เสนอ กนช. และคณะรัฐมนตรีตามความเกี่ยวข้อง: เมื่อคณะกรรมการลุ่มน้ำเห็นชอบ แผนที่เกี่ยวข้องกับนโยบายและงบประมาณต้องเข้าสู่กลไก กนช. และ ครม. ตามกรอบกฎหมาย",
+      "ติดตามประเมินผลทุกระดับ: ติดตามตั้งแต่ระดับโครงการ ลุ่มน้ำ แผนแม่บท และยุทธศาสตร์ชาติ โดยใช้ตัวชี้วัดผลผลิต ผลลัพธ์ และผลสัมฤทธิ์"
+    ],
+    "academicNotes": [
+      "แผนงาน/โครงการควรมีพื้นที่เป้าหมาย หน่วยงานรับผิดชอบ งบประมาณ ตัวชี้วัด และช่องทางเสนอแผน"
+    ]
+  },
+  "participation": {
+    "icon": "🤝",
+    "title": "กระบวนการมีส่วนร่วม / ประสานงานหน่วยงาน",
+    "subtitle": "Participation Process",
+    "color": "#c0392b",
+    "type": "การมีส่วนร่วม",
+    "desc": "กระบวนการมีส่วนร่วมของภาคส่วนต่าง ๆ และการประสานงานกับหน่วยงานที่เกี่ยวข้องตลอดการศึกษา ประกอบด้วย ประชุมเริ่มต้น 1 ครั้ง, ประชุมกลุ่มย่อย 3 ครั้ง, และประชุม (ร่าง) ผลการศึกษา 1 ครั้ง",
+    "tasks": [
+      "ประชุมเริ่มต้นการศึกษา 1 ครั้ง",
+      "ประชุมกลุ่มย่อยครั้งที่ 1",
+      "ประชุมกลุ่มย่อยครั้งที่ 2",
+      "ประชุมกลุ่มย่อยครั้งที่ 3",
+      "ประชุมนำเสนอ (ร่าง) ผลการศึกษา 1 ครั้ง"
+    ],
+    "note": "",
+    "linkedActivities": [
+      "19. ประชาสัมพันธ์และการมีส่วนร่วม"
+    ],
+    "details": [
+      "Media Trip 2 ครั้ง · VDO 2 เรื่อง · แบบสอบถามความพึงพอใจ",
+      "ส่งมอบเป็นผลผลิตที่ 4 — สื่อประชาสัมพันธ์"
+    ],
+    "inputs": [
+      "ทางเลือกที่เหมาะสม มาตรการเพื่อความยั่งยืน แผนงานโครงการ และข้อมูล GIS/เศรษฐศาสตร์",
+      "ข้อมูลสำหรับจัดทำแผนแม่บท รายงานฉบับสมบูรณ์ และข้อเสนอเชิงนโยบาย",
+      "ส่งมอบเป็นผลผลิตที่ 4 — สื่อประชาสัมพันธ์"
+    ],
+    "outputs": [
+      "แผ่นพับ ป้ายไวนิล Infographic จดหมายข่าว วีดิทัศน์ และเอกสารประกอบการประชุม",
+      "กิจกรรมสร้างการรับรู้ผ่านสื่อ 2 ครั้ง",
+      "แบบสอบถามและรายงานสรุปผลกิจกรรม"
+    ],
+    "toolsUsed": [
+      "สื่อประชาสัมพันธ์"
+    ],
+    "reports": [
+      "Inception Report",
+      "Progress Report 1",
+      "Progress Report 2",
+      "Draft Final Report",
+      "Final Report"
+    ],
+    "domains": [
+      "ด้านที่ 5 การบริหารจัดการ"
+    ],
+    "meetings": [
+      "ประชุมปฐมนิเทศ",
+      "ประชุมกลุ่มย่อย ครั้งที่ 1",
+      "ประชุมกลุ่มย่อย ครั้งที่ 2",
+      "ประชุมกลุ่มย่อย ครั้งที่ 3",
+      "mFinal",
+      "ประชาสัมพันธ์และเผยแพร่ผล"
+    ],
+    "sources": [
+      "คู่มือ SEA กระบวนการ 19 หน้า 68, 70-73; รายละเอียดเวทีจากแบบ 2",
+      "คู่มือ SEA หน้า 68, 70-73"
+    ],
+    "method": [
+      "ปิดประกาศล่วงหน้าอย่างน้อย 15 วัน",
+      "จัดทำสรุปผลประชุมเพื่อปิดประกาศ ประชาสัมพันธ์ และบรรจุในรายงานการศึกษา"
+    ],
+    "academicNotes": []
+  }
+};
+
+// Load saved progress
+const savedProgress = JSON.parse(localStorage.getItem('sea_progress') || '{}');
+Object.keys(savedProgress).forEach(k => {
+  if (nodes[k]) nodes[k].note = savedProgress[k];
+});
+
+let currentId = null;
+
+
+function htmlEscape(value) {
+  return String(value ?? '').replace(/[&<>"']/g, function(ch) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]; });
+}
+function renderField(title, value) {
+  if (!value) return '';
+  const arr = Array.isArray(value) ? value.filter(Boolean) : [value];
+  if (!arr.length) return '';
+  const content = arr.length === 1
+    ? htmlEscape(arr[0])
+    : '<ul class="checklist compact-list">' + arr.map(function(item) { return '<li><span class="check-icon">•</span><span>' + htmlEscape(item) + '</span></li>'; }).join('') + '</ul>';
+  return '<div class="field-group"><div class="field-label">' + htmlEscape(title) + '</div><div class="field-value">' + content + '</div></div>';
+}
+function openPopup(id) {
+  const n = nodes[id];
+  if (!n) return;
+  currentId = id;
+  const header = document.getElementById('popupHeader');
+  header.style.background = 'linear-gradient(135deg, ' + n.color + ', ' + n.color + 'cc)';
+  header.style.color = '#fff';
+  document.getElementById('popupIcon').textContent = n.icon;
+  document.getElementById('popupTitle').textContent = n.title;
+  document.getElementById('popupSubtitle').textContent = n.subtitle;
+  const doneCount = n.note ? Math.min(n.tasks.length, Math.ceil(n.tasks.length * (parseInt(n.note) || 0) / 100)) : 0;
+  const pct = n.note && n.note.includes('%') ? parseInt(n.note) : (n.note ? 50 : 0);
+  const statusLabel = pct === 0 ? 'ยังไม่เริ่ม' : pct === 100 ? 'เสร็จสมบูรณ์' : 'กำลังดำเนินการ';
+  const chipClass = pct === 0 ? 'chip-pending' : pct === 100 ? 'chip-done' : 'chip-active';
+  let body = '';
+  body += '<div class="status-bar"><span class="status-chip ' + chipClass + '">● ' + statusLabel + '</span><span class="status-chip" style="background:#f1f5f9;color:#475569;">🏷️ ' + htmlEscape(n.type) + '</span></div>';
+  body += renderField('รายละเอียด', n.desc);
+  body += renderField('รายละเอียดเชิงวิชาการ', n.details);
+  body += renderField('Input / ข้อมูลนำเข้า', n.inputs);
+  body += renderField('Output / ผลลัพธ์ที่ต้องได้', n.outputs);
+  body += renderField('เครื่องมือ / เทคนิคที่ใช้', n.toolsUsed || n.toolDetails);
+  body += renderField('Output ของเครื่องมือ', n.toolOutputs);
+  body += renderField('รายงานตรวจรับที่เกี่ยวข้อง', n.reports);
+  body += renderField('ด้านแผนแม่บทที่เชื่อมโยง', n.domains);
+  body += renderField('เวทีประชุม / การมีส่วนร่วม', n.meetings);
+  body += renderField('วิธีดำเนินการประชุม', n.method);
+  body += renderField('กิจกรรมที่เกี่ยวข้อง', n.linkedActivities);
+  body += renderField('เส้นทางขับเคลื่อนแผน', n.pathway);
+  body += renderField('ข้อควรระวังเชิงวิชาการ', n.academicNotes);
+  body += '<div class="progress-wrap"><div class="progress-label"><span>ความก้าวหน้า</span><span id="pctLabel">' + pct + '%</span></div><div class="progress-track"><div class="progress-fill" id="progressFill" style="width:' + pct + '%;background:' + n.color + ';"></div></div><input type="range" min="0" max="100" step="5" value="' + pct + '" style="width:100%;margin-top:6px;accent-color:' + n.color + ';" oninput="updateProgress(this.value,\'' + n.color + '\')"></div>';
+  body += renderField('รายการงาน', n.tasks);
+  body += renderField('แหล่งอ้างอิง', n.sources);
+  const noteText = n.note && !n.note.includes('%') ? htmlEscape(n.note) : '';
+  body += '<div class="field-group"><div class="field-label">หมายเหตุ / บันทึกความก้าวหน้า</div><textarea id="noteInput" rows="3" style="width:100%;border:1px solid #e2e8f0;border-radius:8px;padding:10px;font-family:inherit;font-size:0.83rem;resize:vertical;background:#f8fafc;" placeholder="พิมพ์หมายเหตุหรือบันทึกความก้าวหน้าที่นี่...">' + noteText + '</textarea></div>';
+  document.getElementById('popupBody').innerHTML = body;
+  document.getElementById('overlay').classList.add('active');
+}
+
+function updateProgress(val, color) {
+  document.getElementById('pctLabel').textContent = val + '%';
+  document.getElementById('progressFill').style.width = val + '%';
+  document.getElementById('progressFill').style.background = color;
+}
+
+function saveNote() {
+  if (!currentId) return;
+  const pct = document.querySelector('input[type=range]').value;
+  const note = document.getElementById('noteInput').value;
+  nodes[currentId].note = pct + '% | ' + note;
+
+  const saved = JSON.parse(localStorage.getItem('sea_progress') || '{}');
+  saved[currentId] = nodes[currentId].note;
+  localStorage.setItem('sea_progress', JSON.stringify(saved));
+
+  // Flash save button
+  const btn = document.querySelector('.btn-primary');
+  btn.textContent = '✅ บันทึกแล้ว!';
+  setTimeout(() => { btn.textContent = '💾 บันทึกความก้าวหน้า'; }, 1500);
+}
+
+function closePopup() {
+  document.getElementById('overlay').classList.remove('active');
+  currentId = null;
+}
+
+function closeOnOverlay(e) {
+  if (e.target === document.getElementById('overlay')) closePopup();
+}
+
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closePopup(); });
+</script>
+</body>
+</html>
